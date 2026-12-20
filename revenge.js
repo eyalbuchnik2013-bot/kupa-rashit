@@ -1,6 +1,6 @@
 // ריבנג' פור יו: ניהול נקמות. כל נקמה היא "חשבון פתוח" עם מי, מתי, על מה ורעיונות.
 const Revenge = (() => {
-  const KEY = 'kupa_revenges', DRAFT = 'kupa_revenge_draft';
+  const KEY = 'kupa_revenges', DRAFT = (Players.now?.pre || '') + 'kupa_revenge_draft';
   const FUNNY = ['לשלוח חשבונית על עוגמת נפש', 'לספור בקול כל ביס, עד 47', 'לתת תג "עובד מצטיין" ורשימת מטלות', 'לזמזם מוזיקת המתנה אחרי כל שאלה', 'לענות על הכול: "זה לא במבצע"', 'להשאיר דוח חניה על הכיסא',
     'לכרוז את השם ברמקול: "נא לגשת לקופה"', 'להחליף את הענבים בזיתים', 'להחביא את השלט ולהשאיר מפת אוצר', 'לארוז מסטיק אחד בעשרים שקיות', 'לבקש קבלה על כל דבר', 'להדביק פתק "פג תוקף" על הכרית',
     'לדבר יום שלם רק בחרוזים', 'לשבור את השיא בקופאית 2000 ולהזכיר את זה כל היום', 'לסלוח, אבל בקול מאוד דרמטי'];
@@ -12,8 +12,8 @@ const Revenge = (() => {
   // remote = מה ששמור בחשבון, local = מה ששמור רק במכשיר, pending = שינויים בדרך לחשבון (null = מחיקה)
   let remote = new Map(), col = null, mode = 'wait', refused = false;
   const local = new Map(), pending = new Map(), chain = {};
-  try { for (const d of JSON.parse(localStorage.getItem(KEY)) || []) local.set(d.id, clean(d.id, d)); } catch {}
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify([...local.values()])); return true; } catch { return false; } };
+  try { for (const d of JSON.parse(store.get(KEY)) || []) local.set(d.id, clean(d.id, d)); } catch {}
+  const persist = () => store.set(KEY, JSON.stringify([...local.values()]));
   const items = () => { const m = new Map([...remote, ...local]); for (const [id, it] of pending) it ? m.set(id, it) : m.delete(id); return [...m.values()].sort((a, b) => b.made - a.made); };
   const find = id => items().find(x => x.id === id);
 
@@ -46,7 +46,7 @@ const Revenge = (() => {
   async function connect() {
     const timer = setTimeout(() => settle('local'), 10000);
     const fail = () => { clearTimeout(timer); col = null; settle('local'); };
-    if (!window.claude?.use) return fail();
+    if (!window.claude?.use || Players.now?.pre) return fail(); // הרשימה שבחשבון שייכת לשחקן הראשון
     try {
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
       const uid = db && user && await user.id();

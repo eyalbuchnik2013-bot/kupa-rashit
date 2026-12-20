@@ -79,9 +79,9 @@
   }
   // איזה שלטים כבר ראית, מהישן לחדש. קודם באים שלטים שלא ראית הרבה זמן
   const FINAL = SIGNS[4][SIGNS[4].length - 1]; // השלט האחרון במשחק
-  let seen = []; try { seen = (JSON.parse(localStorage.getItem('sign_seen')) || []).map(String).slice(-200); } catch {}
+  let seen = []; try { seen = (JSON.parse(store.get('sign_seen')) || []).map(String).slice(-200); } catch {}
   const age = s => seen.indexOf(real(s)), twin = (a, b) => a[0] === b[0] || a[1] === b[1]; // twin = אותו חלום או אותה שורה ראשונה
-  function saw(s) { seen = [...seen.filter(w => w !== real(s)), real(s)]; try { localStorage.setItem('sign_seen', JSON.stringify(seen)); } catch {} }
+  function saw(s) { seen = [...seen.filter(w => w !== real(s)), real(s)]; store.set('sign_seen', JSON.stringify(seen)); }
   function dealStage(k, L) { // אין שני שלטים דומים באותו שלב
     const zone = SIGNS[L.w], i = (k - 1) % PER, list = [zone[i]], last = k === STAGES ? FINAL : null;
     const soon = s => { const j = zone.indexOf(s); return j > i && j < PER; }; // השלט הראשון של שלב שעוד לא הגיע

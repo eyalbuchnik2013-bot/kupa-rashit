@@ -6,13 +6,45 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const hearts = n => '♥\uFE0E'.repeat(Math.max(0, n)) + '<i>' + '♥\uFE0E'.repeat(3 - Math.max(0, n)) + '</i>';
 
+/* ---------- שחקנים ושמירה ---------- */
+const device = { // מה שמשותף לכל מי שמשחק במכשיר, למשל טבלאות השיאים
+  get(k, where = 'localStorage') { try { return window[where].getItem(k); } catch { return null; } },
+  set(k, v, where = 'localStorage') { try { window[where].setItem(k, v); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+  keys() { try { return Object.keys(localStorage); } catch { return []; } },
+};
+// כל שחקן שומר תחת קידומת משלו (pre). השחקן הראשון שנרשם מקבל קידומת ריקה, ולכן מה ששיחקו לפני ההרשמה נשאר שלו
+const Players = (() => {
+  const LIST = 'kupa_players', NOW = 'kupa_now', SHARED = /^(kupa_(players|now|later)|\w+_table)$/;
+  const read = () => { let l; try { l = JSON.parse(device.get(LIST)); } catch {} return (Array.isArray(l) ? l : []).filter(p => p && /^p\w+$/.test(p.id) && (p.pre === '' || p.pre === p.id + '_')).map(p => ({ id: p.id, pre: p.pre, name: String(p.name || '').slice(0, 12) || 'בלי שם', face: String(p.face) })); };
+  const write = l => device.set(LIST, JSON.stringify(l));
+  const store = p => ({ get: k => device.get((p?.pre || '') + k), set: (k, v) => device.set((p?.pre || '') + k, v) });
+  const all = read(), id = device.get(NOW, 'sessionStorage') || device.get(NOW); // כל לשונית זוכרת את השחקן שלה
+  return {
+    now: all.find(p => p.id === id) || all[0] || null, list: read, store,
+    choose(p) { device.set(NOW, p.id, 'sessionStorage'); device.set(NOW, p.id); },
+    add(name, face) { // מחזיר null אם הדפדפן חוסם שמירה
+      const l = read(), id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), p = { id, pre: l.some(x => !x.pre) ? id + '_' : '', name, face };
+      return write([...l, p]) ? p : null;
+    },
+    edit(id, change) { return write(read().map(p => p.id === id ? { ...p, ...change } : p)); },
+    remove(p) { // מוחק רק את מה ששייך לשחקן הזה
+      const others = read().filter(x => x.id !== p.id);
+      for (const k of device.keys()) if (p.pre ? k.startsWith(p.pre) : !SHARED.test(k) && /^(kupa|kupait|kupait2000|sign|amnon)_/.test(k)) device.del(k);
+      for (const g of ['kupait', 'sign', 'amnon']) try { const t = JSON.parse(device.get(g + '_table')); if (Array.isArray(t)) device.set(g + '_table', JSON.stringify(t.filter(r => r?.n !== p.name))); } catch {}
+      write(others); if (others[0]) this.choose(others[0]);
+    },
+  };
+})();
+const store = Players.store(Players.now); // השמירה של מי שמשחק עכשיו
+
 /* ---------- שיאים ---------- */
-function best(id) { try { return +localStorage.getItem('kupa_' + id) || 0; } catch { return 0; } }
+function best(id) { return +store.get('kupa_' + id) || 0; }
 // מחזיר true אם זה שיא חדש, ומדווח לקופה הראשית
 function saveBest(id, score) {
   score = Math.round(score);
   const isNew = score > best(id);
-  if (isNew) try { localStorage.setItem('kupa_' + id, score); } catch {}
+  if (isNew) store.set('kupa_' + id, score);
   try { if (parent !== window) parent.postMessage({ kupa: id, best: Math.max(score, best(id)) }, '*'); } catch {}
   return isNew;
 }

@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=c5e4dce0">
-<link rel="stylesheet" href="revenge.css?v=c5e4dce0">
+<link rel="stylesheet" href="shared.css?v=eefb0e49">
+<link rel="stylesheet" href="revenge.css?v=eefb0e49">
+<link rel="stylesheet" href="players.css?v=eefb0e49">
 <style>
   :root{--bg:#ffcb2e}
   body{overflow:hidden}
@@ -64,6 +65,7 @@
     </svg>
     <h1>קופה ראשית</h1>
   </header>
+  <button type="button" id="club"></button>
   <main id="belts"></main>
   <footer>אפליקציית מעריצים לא רשמית, בהשראת הסדרה "קופה ראשית"</footer>
 </div>
@@ -100,8 +102,10 @@
   </section>
 </div>
 
-<script src="shared.js?v=c5e4dce0"></script>
-<script src="revenge.js?v=c5e4dce0"></script>
+<script src="shared.js?v=eefb0e49"></script>
+<script src="kupait-art.js?v=eefb0e49"></script>
+<script src="revenge.js?v=eefb0e49"></script>
+<script src="players.js?v=eefb0e49"></script>
 <script>
 {
   const ART = {
@@ -112,13 +116,13 @@
   };
   const GAMES = [
     { id: 'revenge', name: "ריבנג' פור יו", c: '#b3164b' },
-    { id: 'kupait', name: 'קופאית 2000', file: 'kupait-2000.html?v=c5e4dce0', c: '#d9600f' },
-    { id: 'jaja', name: "ג'עג'ע את האמנון", file: 'jaja.html?v=c5e4dce0', rec: 'jaja2', c: '#14719e' },
-    { id: 'hatref', name: 'הטרף את האמנון', file: 'hatref.html?v=c5e4dce0', rec: 'hatref2', c: '#7a3f8f' },
+    { id: 'kupait', name: 'קופאית 2000', file: 'kupait-2000.html?v=eefb0e49', c: '#d9600f' },
+    { id: 'jaja', name: "ג'עג'ע את האמנון", file: 'jaja.html?v=eefb0e49', rec: 'jaja2', c: '#14719e' },
+    { id: 'hatref', name: 'הטרף את האמנון', file: 'hatref.html?v=eefb0e49', rec: 'hatref2', c: '#7a3f8f' },
   ];
   // השיא של קופאית 2000 נשמר במשחק עצמו תחת שם אחר. ל"הטרף" ולג'עג'ע יש שם שיא חדש (rec), כי הניקוד במשחקים הישנים היה אחר
   const record = {};
-  const readBest = id => { let v = best(id); if (id === 'kupait') try { v = Math.max(v, +localStorage.getItem('kupait2000_high') || 0); } catch {} return Math.max(v, record[id] || 0); };
+  const readBest = id => { let v = best(id); if (id === 'kupait') v = Math.max(v, +store.get('kupait2000_high') || 0); return Math.max(v, record[id] || 0); };
   const tag = v => v ? 'שיא ' + fmt(v) : 'חדש על המסוע';
   const card = g => `<a class="game" href="#${g.id}" style="--c:${g.c}">${ART[g.id]}<strong>${g.name}</strong><span id="tag-${g.id}"></span></a>`;
   $('belts').innerHTML = [GAMES.slice(0, 2), GAMES.slice(2)].map(b => `<div class="belt">${b.map(card).join('')}</div>`).join('');
@@ -126,7 +130,7 @@
   $('who').innerHTML = amnon('smug').replace('<svg ', '<svg x="405" y="150" width="200" height="240" ');
   $('keys').innerHTML = [0, 1, 2].map(r => [0, 1, 2, 3, 4].map(k => `<rect x="${184 + k * 30 - r * 2}" y="${266 + r * 21}" width="22" height="14" rx="3" fill="${k === 4 ? (r ? '#ffcb2e' : '#e2342d') : '#f4f1e8'}"/>`).join('')).join('');
 
-  const refresh = () => { let sum = 0; for (const g of GAMES) if (g.file) { const v = readBest(g.rec || g.id); sum += v; $('tag-' + g.id).textContent = tag(v); } $('total').textContent = fmt(sum); };
+  const refresh = () => { let sum = 0; for (const g of GAMES) if (g.file) { const v = readBest(g.rec || g.id); sum += v; $('tag-' + g.id).textContent = tag(v); } $('total').textContent = fmt(sum); Club.strip(); };
   let open = null;
   const route = () => {
     const h = location.hash.slice(1), rev = /^revenge(-|$)/.test(h); // revenge-<id> פותח נקמה אחת
@@ -154,11 +158,11 @@
     const id = e.data?.kupa, v = e.data?.best;
     if (!GAMES.some(g => g.file && (g.rec || g.id) === id) || !Number.isFinite(v)) return;
     record[id] = Math.max(record[id] || 0, v);
-    if (v > best(id)) try { localStorage.setItem('kupa_' + id, v); } catch {}
+    if (v > best(id)) store.set('kupa_' + id, v);
     refresh();
   });
   Revenge.start(txt => { $('tag-revenge').textContent = txt; });
-  refresh(); route();
+  refresh(); route(); Club.start();
 }
 </script>
 </body>

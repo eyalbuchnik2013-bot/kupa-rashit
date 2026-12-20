@@ -1,0 +1,56 @@
+#club{flex:none;display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px max(16px,calc(50vw - 560px));background:var(--steel);color:var(--ink);text-align:start}
+#club:focus-visible{outline-color:var(--red);outline-offset:-4px}
+#club i,.mcard i,.faces i,.who i{flex:none;display:block;overflow:hidden;border-radius:50%;background:var(--yellow)}
+#club i{width:50px;height:50px}
+#club i svg,.mcard i svg,.faces i svg,.who i svg{display:block;width:100%;height:120%}
+#club span{flex:1}
+#club b{display:block;font:400 20px/1.2 "Secular One",Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#club small{display:block;font-size:14px;line-height:1.3}
+#club em{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-style:normal;font-weight:700}
+#club:hover em{background:#c4251f}
+.st{display:inline-block;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clubBox{width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:18px;background:var(--cream);color:var(--ink);overflow:hidden}
+#clubBox[open]{display:flex;flex-direction:column}
+#clubBox::backdrop{background:rgba(20,24,32,.74)}
+#clubBox [hidden]{display:none}
+#clubBox :is(button,input,textarea):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.cbar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--red);color:#fff}
+.cbar b{flex:1;font:400 22px/1.2 "Secular One",Rubik,sans-serif}
+.cbar button{min-height:44px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);font-weight:700}
+#clubBody{display:flex;flex-direction:column;gap:14px;padding:16px;overflow:auto}
+#clubBody form{display:flex;flex-direction:column;gap:12px}
+#clubBody p{margin:0}
+#clubBody .note{font-size:15px;line-height:1.4}
+#clubBody form>label,#clubBody legend{font-weight:700;padding:0}
+#clubBody :is(input[type=text],textarea){width:100%;min-height:50px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:18px;user-select:text;-webkit-user-select:text}
+#clubBody textarea{font-size:14px;line-height:1.4;resize:none;word-break:break-all}
+#clubBody [aria-invalid=true]{border-color:var(--red)}
+#cErr{color:#a81610;font-weight:700}
+#clubBody fieldset{margin:0;padding:0;border:0}
+#clubBody .go{width:100%}
+.mcard{display:flex;align-items:center;gap:14px;padding:14px 16px 46px;border-radius:14px;background:repeating-linear-gradient(90deg,#1d2430 0 3px,#fff 3px 5px,#1d2430 5px 7px,#fff 7px 12px,#1d2430 12px 13px,#fff 13px 16px) 50% calc(100% - 7px)/calc(100% - 32px) 18px no-repeat,linear-gradient(0deg,#fff 32px,#14719e 32px);color:#fff}
+.mcard i{width:84px;height:84px}
+.mcard small{display:block;font-size:14px}
+.mcard b{display:block;font:400 30px/1.15 "Secular One",Rubik,sans-serif;overflow-wrap:anywhere}
+.mcard .st{color:var(--yellow);font-size:18px}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.faces label{position:relative;display:block;cursor:pointer}
+.faces input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.faces i{aspect-ratio:1;background:#fff;border:3px solid #cfc6ad}
+.faces input:checked+i{background:var(--yellow);border-color:var(--red)}
+.faces input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.soft{min-height:48px;padding:8px 14px;border-radius:10px;background:#f0e2b8;font-weight:700;line-height:1.25}
+.soft.bad{color:#a81610}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sums{list-style:none;margin:0;padding:0 14px;border-radius:12px;background:#fff}
+.sums li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:9px 0;line-height:1.35}
+.sums li+li{border-top:2px dashed #d9d4c4}
+.sums span:last-child{grid-column:1/-1;font-size:15px;font-variant-numeric:tabular-nums}
+.who{display:grid;gap:10px}
+.who button{display:flex;align-items:center;gap:12px;min-height:64px;padding:7px 14px;border-radius:12px;background:#fff;text-align:start}
+.who button[aria-current]{box-shadow:inset 0 0 0 3px var(--red)}
+.who i{width:50px;height:50px}
+.who b{flex:1;font:400 21px/1.2 "Secular One",Rubik,sans-serif;overflow-wrap:anywhere}
+.steps{margin:0;padding-inline-start:24px;line-height:1.5}
+@media(max-height:420px){#clubBody{padding:12px 16px}.mcard i{width:56px;height:56px}}

@@ -33,17 +33,17 @@ function Arcade(C) {
 </dialog>`);
 
   /* ---------- שמירה ---------- */
-  const put = (key, v) => { try { localStorage.setItem(key, v); } catch {} };
-  let stars = [];
-  try { stars = (JSON.parse(localStorage.getItem(C.id + '_stages')) || []).slice(0, STAGES).map(n => Math.min(3, Math.max(0, +n || 0))); } catch {}
-  const won = (k, n) => { stars[k - 1] = Math.max(n, stars[k - 1] || 0); put(C.id + '_stages', JSON.stringify(stars)); };
+  const put = store.set;
+  const readStars = () => { try { return (JSON.parse(store.get(C.id + '_stages')) || []).slice(0, STAGES).map(n => Math.min(3, Math.max(0, +n || 0))); } catch { return []; } };
+  let stars = readStars();
+  const won = (k, n) => { readStars().forEach((s, i) => { stars[i] = Math.max(s, stars[i] || 0); }); stars[k - 1] = Math.max(n, stars[k - 1] || 0); put(C.id + '_stages', JSON.stringify(stars)); };
 
   /* ---------- מסלול השלבים ---------- */
   const ROW = 112, GAP = 96, BOTTOM = 150; // GAP = מקום לשלט של כל אזור
   function showMap(news, at = 0) {
     C.leave(); $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => C.ready(at)); }
-    $('record').textContent = fmt(readRuns()[0]?.s || 0);
+    $('record').textContent = fmt(best(C.id + '_endless'));
     const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - BOTTOM - i * ROW - Math.floor(i / PER) * GAP, // שלב 1 למטה, ומטפסים למעלה
       h = STAGES * ROW + (WORLDS.length - 1) * GAP + BOTTOM - 30;
     let d = `M${x(0)} ${y(0)}`;
@@ -95,18 +95,19 @@ function Arcade(C) {
   // עשר דמויות פיקטיביות שממלאות את הטבלה עד שעוקפים אותן. הן לא נשמרות, רק מוצגות
   const RIVALS = C.rivals.map(([n, s, c, p]) => ({ n, s, c, p }));
   const rank = runs => [...runs, ...RIVALS].sort((a, b) => b.s - a.s || !!a.p - !!b.p).slice(0, TOP);
+  const saveRuns = runs => device.set(C.id + '_table', JSON.stringify(runs)); // טבלה אחת לכל השחקנים במכשיר
   function readRuns() { // המשחקים האמיתיים ששוחקו במכשיר הזה
-    let t = []; try { t = JSON.parse(localStorage.getItem(C.id + '_table')) || []; } catch {}
+    let t = []; try { t = JSON.parse(device.get(C.id + '_table')) || []; } catch {}
     t = (Array.isArray(t) ? t : []).filter(x => x && x.s > 0).map(x => ({ n: String(x.n || '').slice(0, 12), s: +x.s, c: +x.c || 0 }));
     const old = best(C.id + '_endless'); if (!t.length && old > 0) t.push({ n: '', s: old, c: 0 }); // שיא מלפני שהייתה טבלה
     return t.sort((a, b) => b.s - a.s).slice(0, TOP);
   }
   function addRun(runs, s, c) { // מחזיר את השורה החדשה, או null אם לא נשמרה
-    let name = ''; try { name = (localStorage.getItem('kupait_name') || '').slice(0, 12); } catch {} // אותו שם בכל המשחקים
+    const name = (store.get('kupait_name') || Players.now?.name || '').slice(0, 12); // אותו שם בכל המשחקים
     const row = { n: name, s, c }, i = runs.findIndex(x => s > x.s);
     if (s > 0) runs.splice(i < 0 ? runs.length : i, 0, row); runs.length = Math.min(TOP, runs.length);
     if (!runs.includes(row)) return null;
-    put(C.id + '_table', JSON.stringify(runs)); return row;
+    saveRuns(runs); return row;
   }
   function board(runs = readRuns(), mine = null, head = null) {
     const table = rank(runs);
@@ -120,7 +121,7 @@ function Arcade(C) {
         return tr;
       }
       Object.assign(name, { id: 'myName', value: x.n, placeholder: 'השם שלך', maxLength: 12, autocomplete: 'off', enterKeyHint: 'done' }); name.setAttribute('aria-label', 'השם שלך בטבלה');
-      name.addEventListener('input', () => { x.n = name.value.trim(); put('kupait_name', x.n); put(C.id + '_table', JSON.stringify(runs)); });
+      name.addEventListener('input', () => { x.n = name.value.trim(); put('kupait_name', x.n); saveRuns(runs); });
       name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
       return tr;
     }));
@@ -128,9 +129,9 @@ function Arcade(C) {
   }
   // נגמר משחק בלי סוף: השיא נשמר מיד, והטבלה נפתחת כשקוראים לפונקציה שחוזרת
   function endRun(score, count) {
-    const runs = readRuns(); saveBest(C.id + '_endless', score); // קוראים את הטבלה לפני ששיא חדש נשמר
+    const runs = readRuns(), before = best(C.id + '_endless'); saveBest(C.id + '_endless', score); // קוראים את הטבלה לפני ששיא חדש נשמר
     return text => {
-      const before = runs[0]?.s || 0, row = addRun(runs, score, count), table = rank(runs), place = table.indexOf(row) + 1, passed = place && table[place]?.p ? table[place].n : '';
+      const row = addRun(runs, score, count), table = rank(runs), place = table.indexOf(row) + 1, passed = place && table[place]?.p ? table[place].n : '';
       showMap();
       board(runs, row, [place === 1 ? 'מקום ראשון!' : place ? `${score > before ? 'שיא אישי! ' : ''}מקום ${place}` : 'חטפת פטריות!', `${passed ? `עקפת את ${passed}! ` : ''}${text}, ${fmt(score)} נקודות.`]);
     };
@@ -158,8 +159,7 @@ function Arcade(C) {
 
   function open() {
     showMap();
-    let seen = false; try { seen = localStorage.getItem(C.id + '_rules'); } catch {}
-    if (!seen) rules(); // בפעם הראשונה החוקים נפתחים לבד
+    if (!store.get(C.id + '_rules')) rules(); // בפעם הראשונה החוקים נפתחים לבד
   }
   return { STAGES, showMap, card, won, mushrooms, endRun, open };
 }
