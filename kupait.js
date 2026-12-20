@@ -17,7 +17,7 @@
   function showMap(news, at = 0) {
     S = null; $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => ready(at)); }
-    $('record').textContent = fmt(best('kupait_endless'));
+    $('record').textContent = fmt(readTable()[0]?.s || 0);
     const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - BOTTOM - i * ROW - Math.floor(i / PER) * GAP, // שלב 1 למטה, ומטפסים למעלה
       h = STAGES * ROW + (WORLDS.length - 1) * GAP + BOTTOM - 30;
     let d = `M${x(0)} ${y(0)}`;
@@ -244,7 +244,7 @@
     const me = S, rest = S.left(); S.phase = 'end'; $('lives').className = 'out'; $('night').className = ''; $('event').textContent = ''; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
     face(S.cur, 'furious'); for (const it of [...S.items]) toss(it);
     ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i] || { kind: KINDS[i] }; $(id).innerHTML = q.kind === 'amnon' ? amnon('furious') : person(q.kind, 'annoyed'); });
-    let top = false; if (!S.k) { top = saveBest('kupait_endless', S.score); }
+    const table = S.k ? null : readTable(); if (!S.k) saveBest('kupait_endless', S.score); // קוראים את הטבלה לפני ששיא חדש נשמר
     saveBest('kupait', S.score);
     const N = 16, from = ['cust', 'wait1', 'wait2'].map(id => { const e = $(id); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight * .6]; });
     for (let i = 0; i < N; i++) setTimeout(() => { // פטריות!
@@ -259,7 +259,10 @@
     setTimeout(() => {
       if (me !== S) return;
       const left = S.total - S.served, reason = why === 'foul' ? { skull: 'סרקת גולגולת.', shoe: 'סרקת נעל.', wrench: 'סרקת מפתח ברגים.', snack: 'סרקת את החטיף מהבית.', sock: 'סרקת גרב.', bone: 'סרקת שלד של דג.', spider: 'סרקת עכביש.' }[S.bad] : S.L.boss ? `הזמן נגמר, ו${rest === 1 ? 'נשאר מוצר אחד' : `נשארו ${rest} מוצרים`}.` : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
-      showMap([S.k ? `חטפת פטריות בשלב ${S.k}` : 'חטפת פטריות!', S.k ? `${reason} ` : `${reason} ${S.served === 1 ? 'לקוח אחד' : S.served + ' לקוחות'}, ${fmt(S.score)} נקודות.${top ? ' שיא חדש!' : ''}`], S.k);
+      if (S.k) return showMap([`חטפת פטריות בשלב ${S.k}`, reason], S.k);
+      const { score, served } = S, row = addRun(table, score, served), place = table.indexOf(row) + 1;
+      showMap();
+      board(table, row, [place === 1 ? 'שיא חדש!' : row ? `מקום ${place} בטבלה` : 'חטפת פטריות!', `${reason} ${served === 1 ? 'לקוח אחד' : served + ' לקוחות'}, ${fmt(score)} נקודות.`]);
     }, 350 + N * 130 + 1500);
   }
   function splat() {
@@ -268,6 +271,41 @@
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
     s.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start();
   }
+
+  /* ---------- טבלת השיאים של בלי סוף ---------- */
+  const TOP = 10; // n = שם, s = נקודות, c = לקוחות
+  function readTable() {
+    let t = []; try { t = JSON.parse(localStorage.getItem('kupait_table')) || []; } catch {}
+    t = (Array.isArray(t) ? t : []).filter(x => x && x.s > 0).map(x => ({ n: String(x.n || '').slice(0, 12), s: +x.s, c: +x.c || 0 }));
+    const old = best('kupait_endless'); if (!t.length && old > 0) t.push({ n: '', s: old, c: 0 }); // שיא מלפני שהייתה טבלה
+    return t.sort((a, b) => b.s - a.s).slice(0, TOP);
+  }
+  const put = (key, v) => { try { localStorage.setItem(key, v); } catch {} };
+  function addRun(table, s, c) { // מחזיר את השורה החדשה, או null אם לא נכנסה לטבלה
+    let name = ''; try { name = (localStorage.getItem('kupait_name') || '').slice(0, 12); } catch {}
+    const row = { n: name, s, c }, i = table.findIndex(x => s > x.s);
+    if (s > 0) table.splice(i < 0 ? table.length : i, 0, row); table.length = Math.min(TOP, table.length);
+    if (!table.includes(row)) return null;
+    put('kupait_table', JSON.stringify(table)); return row;
+  }
+  function board(table = readTable(), mine = null, head = null) {
+    $('boardHead').hidden = !head; if (head) $('boardHead').innerHTML = `<b>${head[0]}</b>${head[1]}`;
+    $('boardEmpty').hidden = table.length > 0; $('boardTable').hidden = !table.length;
+    $('boardRows').replaceChildren(...table.map((x, i) => {
+      const tr = document.createElement('tr'), name = document.createElement(x === mine ? 'input' : 'span'); tr.className = x === mine ? 'mine' : '';
+      tr.innerHTML = `<td><b class="rank r${i + 1}">${i + 1}</b></td><td></td><td>${x.c || '–'}</td><td>${fmt(x.s)}</td>`; tr.children[1].append(name);
+      if (x !== mine) { name.textContent = x.n || 'בלי שם'; return tr; }
+      Object.assign(name, { id: 'myName', value: x.n, placeholder: 'איך קוראים לך?', maxLength: 12, autocomplete: 'off', enterKeyHint: 'done' }); name.setAttribute('aria-label', 'השם שלך בטבלה');
+      name.addEventListener('input', () => { x.n = name.value.trim(); put('kupait_name', x.n); put('kupait_table', JSON.stringify(table)); });
+      name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
+      return tr;
+    }));
+    $('record').textContent = fmt(table[0]?.s || 0);
+    $('board').showModal(); $('boardGo').focus(); $('boardRows').querySelector('.mine')?.scrollIntoView({ block: 'nearest' });
+  }
+  $('openBoard').addEventListener('click', () => board());
+  $('boardClose').addEventListener('click', () => $('board').close());
+  $('boardGo').addEventListener('click', () => { $('board').close(); ready(0); });
 
   /* ---------- דפדפן החוקים ---------- */
   const good = id => sprite(GOODS[id][1]), bad = id => sprite(JUNK[id]);
@@ -298,7 +336,7 @@
   $('hand1').innerHTML = $('hand2').innerHTML = HAND; $('bag').insertAdjacentHTML('afterbegin', BAG);
   $('items').addEventListener('pointerdown', e => { const el = e.target.closest('.item'); if (el) { e.preventDefault(); hit(el.item); } });
   addEventListener('keydown', e => { // רווח = המוצר הקדמי, 1 2 3 = לפי נתיב
-    if (!S || $('rules').open || !$('card').hidden || S.phase === 'idle') return;
+    if (!S || $('rules').open || $('board').open || !$('card').hidden || S.phase === 'idle') return;
     const lane = { Digit1: -1, Digit2: 0, Digit3: 1 }[e.code]; if (e.code !== 'Space' && lane === undefined) return;
     e.preventDefault(); const it = S.items.filter(o => lane === undefined || o.lane === lane).sort((a, b) => b.z - a.z)[0]; if (it && !e.repeat) hit(it);
   });
