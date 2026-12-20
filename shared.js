@@ -67,11 +67,18 @@ function amnon(mood = 'smug') {
     ${cap}<path d="M34 88c8-14 38-18 68-18 28 0 48 4 58 13 4 6-2 9-8 8-32-6-70-6-102 1-10 2-19 1-16-4z" fill="#35443c"/>${steam}</svg>`;
 }
 // שאר הדמויות בסופר
-function person(kind, mood = 'smug') {
-  const P = {
+const PEOPLE = {
     savta: { skin: '#f3c9ab', dark: '#dca988', top: '#8c6bb0', top2: '#6f5191', back: '<circle cx="100" cy="36" r="24"/>', hair: '#eceae6', front: '<path d="M48 104c-4-38 20-56 52-56s56 18 52 56c-8-20-26-30-52-30s-44 10-52 30z"/>', extra: '<g fill="none" stroke="#8a6b2c" stroke-width="3"><circle cx="78" cy="112" r="14"/><circle cx="122" cy="112" r="14"/><path d="M92 110h16"/></g><g fill="#f29a8c" opacity=".7"><circle cx="66" cy="136" r="9"/><circle cx="134" cy="136" r="9"/></g>' },
     worker: { skin: '#b97850', dark: '#985c39', top: '#fff', top2: '#dcdfe3', back: '', hair: '#1f1714', front: '<path d="M48 92c0-34 20-52 52-52s52 18 52 52z" fill="#e2342d"/><path d="M40 92c20-9 100-9 120 0-2 7-10 8-18 6-26-5-58-5-84 0-8 2-16 1-18-6z" fill="#a91f1a"/>', extra: '<path d="M60 240v-40h80v40z" fill="#e2342d"/><path d="M66 202l10-22M134 202l-10-22" stroke="#e2342d" stroke-width="7"/>' },
-  }[kind];
+    lady: { skin: '#f0b792', dark: '#d8946b', top: '#b3326b', top2: '#8f2453', back: '<circle cx="56" cy="78" r="26"/><circle cx="144" cy="78" r="26"/><circle cx="46" cy="112" r="22"/><circle cx="154" cy="112" r="22"/><circle cx="100" cy="52" r="38"/>', hair: '#9c3d1f', front: '<path d="M50 92c4-30 28-40 50-40s46 10 50 40c-16-16-30-22-50-22s-34 6-50 22z"/>', extra: '<path d="M78 186q22 22 44 0" fill="none" stroke="#fff3d0" stroke-width="7" stroke-dasharray="1 10" stroke-linecap="round"/>' },
+    guy: { skin: '#d99a6c', dark: '#b97a4e', top: '#2c8a86', top2: '#1f6764', back: '', hair: '#2b211d', front: '<path d="M48 98c-4-40 20-58 52-58s56 18 52 58c-6-16-10-24-16-26-22 6-50 6-72 0-6 2-10 10-16 26z"/><path d="M52 120c0 34 22 52 48 52s48-18 48-52c-5 14-10 19-18 20-6-5-14-7-30-7s-24 2-30 7c-8-1-13-6-18-20z"/>', extra: '<path d="M84 176l16 16 16-16" fill="none" stroke="#fff" stroke-width="6"/>' },
+    teen: { skin: '#f3c19b', dark: '#dba075', top: '#2f6fb0', top2: '#235688', back: '<path d="M36 176c-6-60 4-128 64-132 60 4 70 72 64 132z" fill="#2f6fb0"/>', hair: '#6b4423', front: '<path d="M52 104c-6-40 18-56 48-56s56 16 48 50c-14-2-26-10-34-20-12 14-38 24-62 26z"/>', extra: '<path d="M86 184v26M114 184v26" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' },
+    boss: { skin: '#eeb58c', dark: '#d1926a', top: '#fff', top2: '#d9dde2', back: '', hair: '#4a3a30', front: '<path d="M50 96c-2-18 2-32 12-38 4 10 2 22-4 34zM150 96c2-18-2-32-12-38-4 10-2 22 4 34z"/><path d="M66 56c20-14 48-14 68 0-22-5-46-5-68 0z"/>', extra: '<path d="M92 182h16l-4 12 8 46H88l8-46z" fill="#24406e"/>' },
+    girl: { skin: '#c98a5e', dark: '#a86c43', top: '#f2b822', top2: '#cf9510', back: '<path d="M38 190c-8-70-6-150 62-150s70 80 62 150c-12 8-28 6-34-6H72c-6 12-22 14-34 6z"/>', hair: '#231a1c', front: '<path d="M50 102c-2-36 20-56 50-56s52 20 50 56c-8-22-22-34-40-38-14 16-38 26-60 38z"/>', extra: '<path d="M44 104c0-40 24-66 56-66s56 26 56 66" fill="none" stroke="#f4f1e8" stroke-width="8"/><rect x="34" y="98" width="18" height="32" rx="8" fill="#e2342d"/><rect x="148" y="98" width="18" height="32" rx="8" fill="#b4221c"/>' },
+    chef: { skin: '#f1b48d', dark: '#d58f66', top: '#fff', top2: '#dde2e8', back: '', hair: '#f7f7f4', front: '<path d="M52 84h96v-18H52z" fill="#e3e6ea"/><path d="M52 68c-22-6-18-38 8-36 6-24 34-28 42-12 14-16 42-6 40 14 24 0 26 30 6 34z"/>', extra: '<path d="M74 180l26 18 26-18v18l-26-10-26 10z" fill="#e2342d"/><path d="M76 146c8-10 18-8 24-2 6-6 16-8 24 2-8 4-18 4-24 0-6 4-16 4-24 0z" fill="#3a2a22"/><g fill="#b9c0c9"><circle cx="90" cy="216" r="4"/><circle cx="110" cy="216" r="4"/></g>' },
+};
+function person(kind, mood = 'smug') {
+  const P = PEOPLE[kind];
   const face = { smug: ['M66 97q12-7 24-2M110 95q12-5 24 2', 'M86 150q14 9 28 0'], annoyed: ['M66 93l24 8M134 93l-24 8', 'M86 154q14-8 28 0'], happy: ['M66 95q12-6 24 0M110 95q12-6 24 0', 'M82 146q18 18 36 0'] }[mood];
   return `<svg viewBox="0 0 200 240" aria-hidden="true"><g fill="${P.hair}">${P.back}</g>
     <path d="M18 240c0-42 32-62 82-62s82 20 82 62z" fill="${P.top}"/><path d="M146 188c22 8 36 26 36 52h-32z" fill="${P.top2}"/>
