@@ -5,7 +5,9 @@ const Club = (() => {
   const GAMES = [{ id: 'kupait', rec: 'kupait', name: 'קופאית 2000' }, { id: 'sign', rec: 'jaja2', name: "ג'עג'ע את האמנון" }, { id: 'amnon', rec: 'hatref2', name: 'הטרף את האמנון' }];
   const STAGES = 50, MAX = GAMES.length * STAGES * 3;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const face = f => f === 'amnon' ? amnon('smug') : person(FACES[f] ? f : 'guy', 'happy');
+  // האורח: שקית נייר של סופר על הראש
+  const GUEST = '<svg viewBox="0 0 200 240" aria-hidden="true"><path d="M18 240c0-42 32-62 82-62s82 20 82 62z" fill="#7b8798"/><path d="M146 188c22 8 36 26 36 52h-32z" fill="#626d7d"/><path d="M46 44l13 11 14-11 13 11 14-11 14 11 13-11 14 11 13-11 6 142H40z" fill="#d3a56d"/><path d="M134 50l7 5 13-11 6 142h-30z" fill="#b08248"/><circle cx="80" cy="110" r="14" fill="#3a2b1c"/><circle cx="120" cy="110" r="14" fill="#3a2b1c"/><circle cx="83" cy="110" r="5" fill="#fff"/><circle cx="123" cy="110" r="5" fill="#fff"/><path d="M78 148q22 18 44 0" fill="none" stroke="#3a2b1c" stroke-width="6" stroke-linecap="round"/></svg>';
+  const face = f => f === 'guest' ? GUEST : f === 'amnon' ? amnon('smug') : person(FACES[f] ? f : 'guy', 'happy');
   const json = s => { try { return JSON.parse(s); } catch { return null; } };
   const int = n => Number.isFinite(+n) ? Math.min(1e9, Math.max(0, Math.round(+n))) : 0;
 
@@ -66,45 +68,53 @@ const Club = (() => {
 
   function form(old, prev) { // הרשמה, או שינוי כרטיס קיים
     let f = old?.face || Object.keys(FACES)[Math.floor(Math.random() * 10)];
-    const before = !old && !Players.list().some(p => !p.pre) ? load(null) : null, had = before && played(before);
+    const before = !old && me.guest ? load(me) : null, had = before && played(before);
     view(old ? 'לשנות את הכרטיס' : 'הרשמה למועדון', `<form id="cForm" novalidate><div id="cPrev"></div>
       <label for="cName">איך לקרוא לך?</label><input id="cName" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="כינוי" aria-describedby="cErr">
       <p id="cErr" role="alert" hidden></p>
       <fieldset><legend>בוחרים דמות</legend><div class="faces">${Object.entries(FACES).map(([k, n]) => `<label><input type="radio" name="face" value="${k}" ${k === f ? 'checked' : ''}><i>${face(k)}</i><span class="vh">${n}</span></label>`).join('')}</div></fieldset>
       ${had ? `<p class="note">מה שכבר שיחקת במכשיר הזה נשמר בכרטיס${starSum(before) ? `: ${starText(starSum(before))}` : '.'}</p>` : ''}
       <button class="go">${old ? 'לשמור' : 'להירשם'}</button>
-      ${old ? '<button type="button" class="soft bad" id="cDel">למחוק את הכרטיס</button>' : '<p class="note">בלי סיסמה ובלי אימייל. עדיף כינוי ולא שם מלא.</p><div class="pair"><button type="button" class="soft" id="cHave">יש לי כרטיס במכשיר אחר</button><button type="button" class="soft" id="cLater">לא עכשיו</button></div>'}</form>`,
+      ${old ? '<button type="button" class="soft bad" id="cDel">למחוק את הכרטיס</button>' : '<div class="pair"><button type="button" class="soft" id="cGuest">לשחק כאורח</button><button type="button" class="soft" id="cHave">יש לי כרטיס במכשיר אחר</button></div><p class="note">בלי סיסמה ובלי אימייל. עדיף כינוי ולא שם מלא.</p>'}</form>`,
     { cForm: () => {
       const name = input.value.trim().replace(/\s+/g, ' '), twin = Players.list().some(p => p.id !== old?.id && p.name === name);
-      const err = !name ? 'צריך לכתוב כינוי.' : twin ? 'כבר יש כרטיס עם הכינוי הזה. צריך כינוי אחר.' : '';
+      const err = !name ? 'צריך לכתוב כינוי.' : name === 'אורח' ? 'הכינוי הזה שמור לאורחים. צריך כינוי אחר.' : twin ? 'כבר יש כרטיס עם הכינוי הזה. צריך כינוי אחר.' : '';
       if (err) return fail(err);
-      const p = old ? Players.edit(old.id, { name, face: f }) && old : Players.add(name, f);
+      const p = old ? Players.edit(old.id, { name, face: f }) && old : Players.add(name, f, me.guest);
       if (!p) return fail(BLOCKED);
+      if (!old && before) GAMES.forEach((g, i) => { const t = json(device.get(g.id + '_table')), r = Array.isArray(t) && before[i].end && t.find(r => r?.n === me.name && r.s === before[i].end); if (r) { r.n = name; device.set(g.id + '_table', JSON.stringify(t)); } }); // השיא של האורח מקבל את השם החדש
       Players.store(p).set('kupait_name', name); audioOn(); snd.level();
       try { navigator.storage?.persist?.().catch(() => {}); } catch {} // מבקשים מהדפדפן לא למחוק את השמירה
       enter(old ? me : p);
-    }, ...(old ? { cDel: () => del(old) } : { cHave: () => paste(() => form(null, prev)), cLater: () => { device.set('kupa_later', '1'); box.close(); } }) }, prev);
+    }, ...(old ? { cDel: () => del(old) } : { cHave: () => paste(() => form(null, prev)), cGuest: () => me.guest ? box.close() : enter(Players.guest()) }) }, prev);
     const input = $('cName'), fail = t => { $('cErr').textContent = t; $('cErr').hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus(); };
     const show = () => { $('cPrev').innerHTML = cardHtml(input.value.trim(), f, old ? load(old) : had ? before : null); };
-    input.value = old?.name || (!old && !Players.list().length && store.get('kupait_name') || '').slice(0, 12);
+    input.value = old?.name || (before && store.get('kupait_name') || '').slice(0, 12);
     input.addEventListener('input', () => { $('cErr').hidden = true; input.removeAttribute('aria-invalid'); show(); });
     body.querySelector('.faces').addEventListener('change', e => { f = e.target.value; show(); audioOn(); snd.scan(); });
     show();
   }
   function mine() {
-    const data = load(me), more = Players.list().length > 1;
+    const data = load(me);
     view('הכרטיס שלי', `${cardHtml(me.name, me.face, data)}
       <ul class="sums">${GAMES.map((g, i) => `<li><b>${g.name}</b>${starText(data[i].stars.reduce((a, b) => a + b, 0))}<span>שיא ${fmt(Math.max(data[i].best, data[i].end))}</span></li>`).join('')}</ul>
       <p class="note">ההתקדמות נשמרת לבד במכשיר הזה.</p>
       <button type="button" class="go" id="cMove">להעביר למכשיר אחר</button>
-      <div class="pair"><button type="button" class="soft" id="cSwap">${more ? 'להחליף שחקן' : 'להוסיף שחקן'}</button><button type="button" class="soft" id="cEdit">לשנות כינוי או דמות</button></div>`,
-    { cMove: move, cSwap: more ? swap : () => form(null, mine), cEdit: () => form(me, mine) });
+      <div class="pair"><button type="button" class="soft" id="cSwap">להחליף שחקן</button><button type="button" class="soft" id="cEdit">לשנות כינוי או דמות</button></div>`,
+    { cMove: move, cSwap: swap, cEdit: () => form(me, mine) });
   }
   function swap() {
-    const list = Players.list();
+    const list = [...Players.list(), Players.guest()], left = played(load(Players.guest()));
     view('מי משחק?', `<div class="who">${list.map((p, i) => `<button type="button" id="cP${i}" ${p.id === me.id ? 'aria-current="true"' : ''}><i>${face(p.face)}</i><b>${esc(p.name)}</b>${starText(starSum(load(p)))}</button>`).join('')}</div>
-      <button type="button" class="soft" id="cNew">להוסיף שחקן</button>`,
-    { ...Object.fromEntries(list.map((p, i) => ['cP' + i, () => p.id === me.id ? box.close() : enter(p)])), cNew: () => form(null, swap) }, mine);
+      <p class="note">אורח משחק בלי כרטיס, ולא משנה כלום בכרטיסים של אחרים.</p>
+      <button type="button" class="go" id="cNew">${me.guest ? 'להירשם ולשמור' : 'להוסיף שחקן'}</button>${left ? '<button type="button" class="soft bad" id="cZero">אורח חדש, להתחיל מאפס</button>' : ''}`,
+    { ...Object.fromEntries(list.map((p, i) => ['cP' + i, () => p.id === me.id ? box.close() : enter(p)])), cNew: () => form(null, swap), ...(left ? { cZero: zero } : {}) }, me.guest ? null : mine);
+  }
+  function zero() { // אורח חדש מתחיל נקי
+    view('אורח חדש?', `${cardHtml('אורח', 'guest', load(Players.guest()))}<p>הכוכבים, השיאים והנקמות של האורח הקודם יימחקו, ואי אפשר להחזיר אותם. הכרטיסים של השחקנים לא משתנים.</p>
+      <button type="button" class="go" id="cKeep">לא, להשאיר</button><button type="button" class="soft bad" id="cYes">כן, להתחיל מאפס</button>`,
+    { cKeep: swap, cYes: () => { Players.resetGuest(); enter(Players.guest()); } }, swap);
+    $('cKeep').focus();
   }
   function del(p) {
     view('למחוק את הכרטיס?', `${cardHtml(p.name, p.face, load(p))}<p>כל הכוכבים, השיאים והנקמות של <bdi>${esc(p.name)}</bdi> במכשיר הזה יימחקו, ואי אפשר להחזיר אותם.</p>
@@ -131,7 +141,7 @@ const Club = (() => {
     $('cCode').focus();
   }
   function take(got, prev = null) { // כרטיס שהגיע ממכשיר אחר
-    const twin = Players.list().find(p => p.name === got.name), first = !twin && !Players.list().some(p => !p.pre) && played(load(null));
+    const twin = Players.list().find(p => p.name === got.name), first = !twin && !Players.list().length && played(load(me));
     view('הגיע כרטיס!', `${cardHtml(got.name, got.face, got.data)}<p>${twin ? 'הכרטיס הזה כבר נמצא כאן. ההתקדמות תתווסף אליו, ובכל שלב יישאר מה שיותר טוב.' : 'לטעון את הכרטיס למכשיר הזה?'}${first ? ' גם מה שכבר שיחקת כאן יישאר.' : ''}</p>
       <p id="cErr" role="alert" hidden>${BLOCKED}</p><button type="button" class="go" id="cTake">כן, זה הכרטיס שלי</button><button type="button" class="soft" id="cNo">לא</button>`,
     { cTake: () => {
@@ -145,8 +155,8 @@ const Club = (() => {
   /* ---------- הפס בקופה הראשית ---------- */
   function strip() {
     const data = load(me);
-    $('club').innerHTML = me ? `<i>${face(me.face)}</i><span><b>${esc(me.name)}</b><small>${starText(`${starSum(data)}/${MAX}`)} נשמר</small></span><em>הכרטיס שלי</em>`
-      : `<i>${person('kochava', 'happy')}</i><span><b>כרטיס מועדון</b><small>נרשמים ושומרים את ההתקדמות</small></span><em>הרשמה</em>`;
+    $('club').innerHTML = !me.guest ? `<i>${face(me.face)}</i><span><b>${esc(me.name)}</b><small>${starText(`${starSum(data)}/${MAX}`)} נשמר</small></span><em>הכרטיס שלי</em>`
+      : `<i>${GUEST}</i><span><b>אורח</b><small>${starText(`${starSum(data)}/${MAX}`)} בלי כרטיס</small></span><em>${Players.list().length ? 'להחליף' : 'הרשמה'}</em>`;
   }
   function arrive() { // נכנסו מקישור העברה
     if (!/^#card=/.test(location.hash)) return false;
@@ -158,11 +168,11 @@ const Club = (() => {
     document.body.insertAdjacentHTML('beforeend', `<dialog id="clubBox" aria-labelledby="clubTitle"><div class="cbar"><button type="button" id="clubBack" hidden>חזרה</button><b id="clubTitle"></b><button type="button" id="clubClose">סגור</button></div><div id="clubBody"></div></dialog>`);
     box = $('clubBox'); body = $('clubBody');
     $('clubClose').addEventListener('click', () => box.close()); $('clubBack').addEventListener('click', () => back?.());
-    box.addEventListener('close', () => { if (!me) device.set('kupa_later', '1'); });
-    $('club').addEventListener('click', () => { audioOn(); snd.scan(); me ? mine() : form(); });
+    box.addEventListener('close', () => { if (me.guest) device.set('kupa_later', '1'); });
+    $('club').addEventListener('click', () => { audioOn(); snd.scan(); !me.guest ? mine() : Players.list().length ? swap() : form(); });
     addEventListener('hashchange', arrive);
     strip();
-    if (!arrive() && !me && !location.hash && !device.get('kupa_later')) form(); // בפעם הראשונה ההרשמה נפתחת לבד
+    if (!arrive() && me.guest && !Players.list().length && !location.hash && !device.get('kupa_later')) form(); // בפעם הראשונה ההרשמה נפתחת לבד
   }
   return { start, strip };
 })();

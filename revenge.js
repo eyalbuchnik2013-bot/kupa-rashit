@@ -1,6 +1,6 @@
 // ריבנג' פור יו: ניהול נקמות. כל נקמה היא "חשבון פתוח" עם מי, מתי, על מה ורעיונות.
 const Revenge = (() => {
-  const KEY = 'kupa_revenges', DRAFT = (Players.now?.pre || '') + 'kupa_revenge_draft';
+  const KEY = 'kupa_revenges', DRAFT = Players.now.pre + 'kupa_revenge_draft';
   const FUNNY = ['לשלוח חשבונית על עוגמת נפש', 'לספור בקול כל ביס, עד 47', 'לתת תג "עובד מצטיין" ורשימת מטלות', 'לזמזם מוזיקת המתנה אחרי כל שאלה', 'לענות על הכול: "זה לא במבצע"', 'להשאיר דוח חניה על הכיסא',
     'לכרוז את השם ברמקול: "נא לגשת לקופה"', 'להחליף את הענבים בזיתים', 'להחביא את השלט ולהשאיר מפת אוצר', 'לארוז מסטיק אחד בעשרים שקיות', 'לבקש קבלה על כל דבר', 'להדביק פתק "פג תוקף" על הכרית',
     'לדבר יום שלם רק בחרוזים', 'לשבור את השיא בקופאית 2000 ולהזכיר את זה כל היום', 'לסלוח, אבל בקול מאוד דרמטי'];
@@ -46,7 +46,7 @@ const Revenge = (() => {
   async function connect() {
     const timer = setTimeout(() => settle('local'), 10000);
     const fail = () => { clearTimeout(timer); col = null; settle('local'); };
-    if (!window.claude?.use || Players.now?.pre) return fail(); // הרשימה שבחשבון שייכת לשחקן הראשון
+    if (!window.claude?.use || Players.now.pre) return fail(); // הרשימה שבחשבון שייכת לשחקן הראשון
     try {
       const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
       const uid = db && user && await user.id();

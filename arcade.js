@@ -103,7 +103,7 @@ function Arcade(C) {
     return t.sort((a, b) => b.s - a.s).slice(0, TOP);
   }
   function addRun(runs, s, c) { // מחזיר את השורה החדשה, או null אם לא נשמרה
-    const name = (store.get('kupait_name') || Players.now?.name || '').slice(0, 12); // אותו שם בכל המשחקים
+    const name = (store.get('kupait_name') || Players.now.name).slice(0, 12); // אותו שם בכל המשחקים
     const row = { n: name, s, c }, i = runs.findIndex(x => s > x.s);
     if (s > 0) runs.splice(i < 0 ? runs.length : i, 0, row); runs.length = Math.min(TOP, runs.length);
     if (!runs.includes(row)) return null;

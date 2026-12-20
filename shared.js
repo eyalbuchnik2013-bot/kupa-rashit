@@ -13,26 +13,34 @@ const device = { // מה שמשותף לכל מי שמשחק במכשיר, למ�
   del(k) { try { localStorage.removeItem(k); } catch {} },
   keys() { try { return Object.keys(localStorage); } catch { return []; } },
 };
-// כל שחקן שומר תחת קידומת משלו (pre). השחקן הראשון שנרשם מקבל קידומת ריקה, ולכן מה ששיחקו לפני ההרשמה נשאר שלו
+// כל שחקן שומר תחת קידומת משלו (pre). השחקן הראשון שנרשם מקבל קידומת ריקה, ולכן מה ששיחקו לפני ההרשמה נשאר שלו.
+// אורח = מי שמשחק בלי כרטיס. כשאין אף כרטיס במכשיר הוא תחת הקידומת הריקה, ואחרת תחת guest_
 const Players = (() => {
   const LIST = 'kupa_players', NOW = 'kupa_now', SHARED = /^(kupa_(players|now|later)|\w+_table)$/;
   const read = () => { let l; try { l = JSON.parse(device.get(LIST)); } catch {} return (Array.isArray(l) ? l : []).filter(p => p && /^p\w+$/.test(p.id) && (p.pre === '' || p.pre === p.id + '_')).map(p => ({ id: p.id, pre: p.pre, name: String(p.name || '').slice(0, 12) || 'בלי שם', face: String(p.face) })); };
   const write = l => device.set(LIST, JSON.stringify(l));
   const store = p => ({ get: k => device.get((p?.pre || '') + k), set: (k, v) => device.set((p?.pre || '') + k, v) });
+  const wipe = pre => { for (const k of device.keys()) if (pre ? k.startsWith(pre) : !SHARED.test(k) && /^(kupa|kupait|kupait2000|sign|amnon)_/.test(k)) device.del(k); };
+  const shift = (from, to) => { for (const k of device.keys()) if (k.startsWith(from) && device.set(to + k.slice(from.length), device.get(k))) device.del(k); };
+  const guest = () => ({ id: 'guest', pre: read().length ? 'guest_' : '', name: 'אורח', face: 'guest', guest: true });
   const all = read(), id = device.get(NOW, 'sessionStorage') || device.get(NOW); // כל לשונית זוכרת את השחקן שלה
   return {
-    now: all.find(p => p.id === id) || all[0] || null, list: read, store,
+    now: id === 'guest' ? guest() : all.find(p => p.id === id) || all[0] || guest(), list: read, store, guest,
+    resetGuest() { wipe(guest().pre); },
     choose(p) { device.set(NOW, p.id, 'sessionStorage'); device.set(NOW, p.id); },
-    add(name, face) { // מחזיר null אם הדפדפן חוסם שמירה
-      const l = read(), id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), p = { id, pre: l.some(x => !x.pre) ? id + '_' : '', name, face };
-      return write([...l, p]) ? p : null;
+    add(name, face, fromGuest) { // fromGuest = מה שהאורח השיג עובר לכרטיס החדש. מחזיר null אם הדפדפן חוסם שמירה
+      const l = read(), id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), p = { id, pre: l.length ? id + '_' : '', name, face };
+      if (!write([...l, p])) return null;
+      if (fromGuest && p.pre) shift('guest_', p.pre);
+      return p;
     },
     edit(id, change) { return write(read().map(p => p.id === id ? { ...p, ...change } : p)); },
     remove(p) { // מוחק רק את מה ששייך לשחקן הזה
       const others = read().filter(x => x.id !== p.id);
-      for (const k of device.keys()) if (p.pre ? k.startsWith(p.pre) : !SHARED.test(k) && /^(kupa|kupait|kupait2000|sign|amnon)_/.test(k)) device.del(k);
+      wipe(p.pre);
       for (const g of ['kupait', 'sign', 'amnon']) try { const t = JSON.parse(device.get(g + '_table')); if (Array.isArray(t)) device.set(g + '_table', JSON.stringify(t.filter(r => r?.n !== p.name))); } catch {}
-      write(others); if (others[0]) this.choose(others[0]);
+      write(others); if (!others.length) shift('guest_', ''); // אין יותר כרטיסים, אז האורח חוזר לקידומת הריקה
+      this.choose(others[0] || guest());
     },
   };
 })();
