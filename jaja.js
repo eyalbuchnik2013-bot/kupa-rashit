@@ -77,11 +77,26 @@
       + `<div class="ban">${k ? `${L.n} שלטים, ${L.sec} שניות לכל שלט` : 'טעות אחת ונגמר'}</div>${k ? '<p>טעות אחת ונגמר.</p>' : ''}`,
       [['להוציא את הטוש', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
+  // איזה שלטים כבר ראית, מהישן לחדש. קודם באים שלטים שלא ראית הרבה זמן
+  const FINAL = SIGNS[4][SIGNS[4].length - 1]; // השלט האחרון במשחק
+  let seen = []; try { seen = (JSON.parse(localStorage.getItem('sign_seen')) || []).map(String).slice(-200); } catch {}
+  const age = s => seen.indexOf(real(s)), twin = (a, b) => a[0] === b[0] || a[1] === b[1]; // twin = אותו חלום או אותה שורה ראשונה
+  function saw(s) { seen = [...seen.filter(w => w !== real(s)), real(s)]; try { localStorage.setItem('sign_seen', JSON.stringify(seen)); } catch {} }
+  function dealStage(k, L) { // אין שני שלטים דומים באותו שלב
+    const zone = SIGNS[L.w], i = (k - 1) % PER, list = [zone[i]], last = k === STAGES ? FINAL : null;
+    const soon = s => { const j = zone.indexOf(s); return j > i && j < PER; }; // השלט הראשון של שלב שעוד לא הגיע
+    const rest = shuffle(zone.filter(s => s !== zone[i] && s !== FINAL)).sort((a, b) => soon(a) - soon(b) || age(a) - age(b));
+    for (const s of rest) if (list.length < L.n - !!last && ![...list, last].some(o => o && twin(o, s))) list.push(s);
+    return [list[0], ...shuffle(list.slice(1)), ...(last ? [last] : [])];
+  }
+  function dealEndless() { // כל השלטים, ושלטים דומים רחוקים זה מזה
+    const fresh = s => age(s) >= 0 && age(s) >= seen.length - 40, left = shuffle(SIGNS.flat()).sort((a, b) => fresh(a) - fresh(b)), list = [];
+    while (left.length) { const near = list.slice(-12), i = left.findIndex(s => !near.some(o => twin(o, s))); list.push(...left.splice(Math.max(0, i), 1)); }
+    return list;
+  }
   function setup(k) {
-    const L = k ? stageLevel(k) : endlessLevel(0), zone = k ? SIGNS[L.w] : null, i = (k - 1) % PER;
-    const list = k ? [zone[i], ...shuffle(zone.filter((_, j) => j !== i && !(k === STAGES && j === zone.length - 1)))].slice(0, L.n) : shuffle(SIGNS.flat());
-    if (k === STAGES) list[L.n - 1] = zone[zone.length - 1]; // השלט האחרון במשחק
-    S = { k, L, list, n: 0, score: 0, parts: 0, time: L.sec, who: 'amnon', sign: list[0], phase: 'wait', t: 0 };
+    const L = k ? stageLevel(k) : endlessLevel(0), list = k ? dealStage(k, L) : dealEndless();
+    S = { k, L, list, shown: k ? list.map(real) : [], n: 0, score: 0, parts: 0, time: L.sec, who: 'amnon', sign: list[0], phase: 'wait', t: 0 };
     $('countName').textContent = k ? 'שלט' : 'שלטים'; $('lives').className = ''; $('dark').style.opacity = 0; $('reply').className = '';
     document.querySelectorAll('.shot').forEach(e => e.remove()); $('play').className = 'idle'; night(false); scene('');
     $('kface').innerHTML = person('kochava', 'smug').replace('0 0 200 240', '28 34 144 144'); $('ask').textContent = ''; $('event').textContent = ''; $('choices').innerHTML = '';
@@ -120,7 +135,7 @@
   }
   function stick(i) { // המדבקה מסתירה מהאריח i ועד הסוף
     const all = [...$('word').children], a = all[i], b = all[all.length - 1], left = Math.min(a.offsetLeft, b.offsetLeft), right = Math.max(a.offsetLeft + a.offsetWidth, b.offsetLeft + b.offsetWidth), e = $('sticker'), W = Math.max(74, (right - left) * 1.16 + 14), H = Math.max(62, $('word').offsetHeight * 1.18);
-    const x = ltr(S.word) ? left : right - W, text = pick(STICKERS);
+    const x = ltr(S.word) ? left : right - W, text = S.tag = pick(STICKERS.filter(t => t !== S.tag));
     Object.assign(e.style, { width: W + 'px', height: H + 'px', left: x + 'px', top: $('word').offsetTop + $('word').offsetHeight / 2 - H / 2 + 'px', fontSize: Math.min(25, W / 4.4) + 'px' });
     e.innerHTML = text.replace(' ', W > 130 ? ' ' : '<br>'); e.className = 'slap'; e.hidden = false; tone(150, .12, 'square', .2, 60);
   }
@@ -135,14 +150,15 @@
   const real = s => s[2].replace('|', '');
   function words(sign, L) { // המילה הנכונה ועוד שתיים
     const [bait] = sign, good = real(sign), pool = ltr(bait) ? ['500', '2+3=5', '99', '7000', '12'] : shuffle([...(L.w === undefined ? [] : SIGNS[L.w]), ...SIGNS.flat()].map(real)).filter(w => !ltr(w)), no = new Set([good]);
-    const take = ok => { const w = shuffle(pool).find(w => !no.has(w) && ok(shared(w, bait))); if (w) no.add(w); return w; };
+    const old = new Set(S.k ? S.shown : S.shown.slice(-30)), fresh = shuffle(pool).sort((a, b) => old.has(a) - old.has(b)); // קודם מילים שעוד לא היו בשלב
+    const take = (ok, isNew) => { const w = fresh.find(w => !no.has(w) && !(isNew && old.has(w)) && ok(shared(w, bait))); if (w) no.add(w); return w; };
     const bad = [];
     if (Math.random() < L.truth) { bad.push(bait); no.add(bait); }
-    while (bad.length < 2) bad.push((bad.length < L.near && take(n => n === 1)) || take(n => n === 0) || take(n => n < 2));
-    return shuffle([good, ...bad]);
+    while (bad.length < 2) bad.push((bad.length < L.near && take(n => n === 1, true)) || take(n => n === 0) || take(n => n < 2));
+    S.shown.push(good, ...bad); return shuffle([good, ...bad]);
   }
   function next() {
-    const L = S.L; S.sign = S.list[S.n % S.list.length]; S.who = L.mix && S.n !== L.n - 1 && Math.random() < .5 ? pick(['guy', 'boss', 'chef', 'worker']) : 'amnon';
+    const L = S.L; S.sign = S.list[S.n % S.list.length]; saw(S.sign); S.who = L.mix && S.n !== L.n - 1 && Math.random() < .5 ? pick(['guy', 'boss', 'chef', 'worker']) : 'amnon';
     S.time = L.sec; S.beep = 0; S.hint = S.k > 0 && S.k < 3; S.word = ''; poster(); $('fig').className = ''; $('am').innerHTML = face(S.who, 'calm'); place(0); scene('walk');
     say(`<small>${MISERS[S.who]} חולם על:</small><big dir="${ltr(S.sign[0]) ? 'ltr' : 'rtl'}">${S.sign[0]}${/^\d+$/.test(S.sign[0]) ? ' ₪' : ''}</big>`, true); snd.scan();
     $('reply').className = ''; $('ask').textContent = 'איזו מילה מתחילה אותו דבר?';
@@ -235,7 +251,7 @@
     me.phase = 'laugh'; await new Promise(r => { me.skip = r; setTimeout(r, 2500); setTimeout(() => { me.canSkip = true; }, 700); }); if (me !== S) return;
     me.canSkip = false; me.phase = 'wait';
     if (me.k && me.n >= me.L.n) return win();
-    if (!me.k) { me.L = endlessLevel(me.n); if (me.n % 4 === 0) backdrop(); if (me.n % me.list.length === 0) me.list = shuffle(me.list); }
+    if (!me.k) { me.L = endlessLevel(me.n); if (me.n % 4 === 0) backdrop(); if (me.n % me.list.length === 0) me.list = dealEndless(); }
     next();
   }
 
