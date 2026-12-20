@@ -17,7 +17,7 @@
   function showMap(news, at = 0) {
     S = null; $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => ready(at)); }
-    $('record').textContent = fmt(readTable()[0]?.s || 0);
+    $('record').textContent = fmt(readRuns()[0]?.s || 0);
     const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - BOTTOM - i * ROW - Math.floor(i / PER) * GAP, // שלב 1 למטה, ומטפסים למעלה
       h = STAGES * ROW + (WORLDS.length - 1) * GAP + BOTTOM - 30;
     let d = `M${x(0)} ${y(0)}`;
@@ -244,7 +244,7 @@
     const me = S, rest = S.left(); S.phase = 'end'; $('lives').className = 'out'; $('night').className = ''; $('event').textContent = ''; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
     face(S.cur, 'furious'); for (const it of [...S.items]) toss(it);
     ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i] || { kind: KINDS[i] }; $(id).innerHTML = q.kind === 'amnon' ? amnon('furious') : person(q.kind, 'annoyed'); });
-    const table = S.k ? null : readTable(); if (!S.k) saveBest('kupait_endless', S.score); // קוראים את הטבלה לפני ששיא חדש נשמר
+    const runs = S.k ? null : readRuns(); if (!S.k) saveBest('kupait_endless', S.score); // קוראים את הטבלה לפני ששיא חדש נשמר
     saveBest('kupait', S.score);
     const N = 16, from = ['cust', 'wait1', 'wait2'].map(id => { const e = $(id); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight * .6]; });
     for (let i = 0; i < N; i++) setTimeout(() => { // פטריות!
@@ -260,9 +260,9 @@
       if (me !== S) return;
       const left = S.total - S.served, reason = why === 'foul' ? { skull: 'סרקת גולגולת.', shoe: 'סרקת נעל.', wrench: 'סרקת מפתח ברגים.', snack: 'סרקת את החטיף מהבית.', sock: 'סרקת גרב.', bone: 'סרקת שלד של דג.', spider: 'סרקת עכביש.' }[S.bad] : S.L.boss ? `הזמן נגמר, ו${rest === 1 ? 'נשאר מוצר אחד' : `נשארו ${rest} מוצרים`}.` : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
       if (S.k) return showMap([`חטפת פטריות בשלב ${S.k}`, reason], S.k);
-      const { score, served } = S, row = addRun(table, score, served), place = table.indexOf(row) + 1;
+      const { score, served } = S, before = runs[0]?.s || 0, row = addRun(runs, score, served), table = rank(runs), place = table.indexOf(row) + 1, passed = place && table[place]?.p ? table[place].n : '';
       showMap();
-      board(table, row, [place === 1 ? 'שיא חדש!' : row ? `מקום ${place} בטבלה` : 'חטפת פטריות!', `${reason} ${served === 1 ? 'לקוח אחד' : served + ' לקוחות'}, ${fmt(score)} נקודות.`]);
+      board(runs, row, [place === 1 ? 'מקום ראשון!' : place ? `${score > before ? 'שיא אישי! ' : ''}מקום ${place}` : 'חטפת פטריות!', `${passed ? `עקפת את ${passed}! ` : ''}${reason} ${served === 1 ? 'לקוח אחד' : served + ' לקוחות'}, ${fmt(score)} נקודות.`]);
     }, 350 + N * 130 + 1500);
   }
   function splat() {
@@ -273,35 +273,42 @@
   }
 
   /* ---------- טבלת השיאים של בלי סוף ---------- */
-  const TOP = 10; // n = שם, s = נקודות, c = לקוחות
-  function readTable() {
+  const TOP = 10; // n = שם, s = נקודות, c = לקוחות, p = פרצוף של דמות מהמשחק
+  // עשר דמויות פיקטיביות שממלאות את הטבלה עד שעוקפים אותן. הן לא נשמרות, רק מוצגות
+  const RIVALS = [['אמנון', 1100000, 58, 'amnon'], ['השף', 850000, 46, 'chef'], ['סבתא', 640000, 37, 'savta'], ['האוזניות', 470000, 28, 'girl'], ['המנהל', 340000, 21, 'boss'],
+    ["הקפוצ'ון", 240000, 16, 'teen'], ['הגברת', 160000, 11, 'lady'], ['הממהר', 100000, 8, 'guy'], ['הסדרן', 55000, 5, 'worker'], ['הגולגולת', 20000, 2, 'skull']].map(([n, s, c, p]) => ({ n, s, c, p }));
+  const rank = runs => [...runs, ...RIVALS].sort((a, b) => b.s - a.s || !!a.p - !!b.p).slice(0, TOP);
+  function readRuns() { // המשחקים האמיתיים ששוחקו במכשיר הזה
     let t = []; try { t = JSON.parse(localStorage.getItem('kupait_table')) || []; } catch {}
     t = (Array.isArray(t) ? t : []).filter(x => x && x.s > 0).map(x => ({ n: String(x.n || '').slice(0, 12), s: +x.s, c: +x.c || 0 }));
     const old = best('kupait_endless'); if (!t.length && old > 0) t.push({ n: '', s: old, c: 0 }); // שיא מלפני שהייתה טבלה
     return t.sort((a, b) => b.s - a.s).slice(0, TOP);
   }
   const put = (key, v) => { try { localStorage.setItem(key, v); } catch {} };
-  function addRun(table, s, c) { // מחזיר את השורה החדשה, או null אם לא נכנסה לטבלה
+  function addRun(runs, s, c) { // מחזיר את השורה החדשה, או null אם לא נשמרה
     let name = ''; try { name = (localStorage.getItem('kupait_name') || '').slice(0, 12); } catch {}
-    const row = { n: name, s, c }, i = table.findIndex(x => s > x.s);
-    if (s > 0) table.splice(i < 0 ? table.length : i, 0, row); table.length = Math.min(TOP, table.length);
-    if (!table.includes(row)) return null;
-    put('kupait_table', JSON.stringify(table)); return row;
+    const row = { n: name, s, c }, i = runs.findIndex(x => s > x.s);
+    if (s > 0) runs.splice(i < 0 ? runs.length : i, 0, row); runs.length = Math.min(TOP, runs.length);
+    if (!runs.includes(row)) return null;
+    put('kupait_table', JSON.stringify(runs)); return row;
   }
-  function board(table = readTable(), mine = null, head = null) {
+  function board(runs = readRuns(), mine = null, head = null) {
+    const table = rank(runs);
     $('boardHead').hidden = !head; if (head) $('boardHead').innerHTML = `<b>${head[0]}</b>${head[1]}`;
-    $('boardEmpty').hidden = table.length > 0; $('boardTable').hidden = !table.length;
     $('boardRows').replaceChildren(...table.map((x, i) => {
       const tr = document.createElement('tr'), name = document.createElement(x === mine ? 'input' : 'span'); tr.className = x === mine ? 'mine' : '';
       tr.innerHTML = `<td><b class="rank r${i + 1}">${i + 1}</b></td><td></td><td>${x.c || '–'}</td><td>${fmt(x.s)}</td>`; tr.children[1].append(name);
-      if (x !== mine) { name.textContent = x.n || 'בלי שם'; return tr; }
-      Object.assign(name, { id: 'myName', value: x.n, placeholder: 'איך קוראים לך?', maxLength: 12, autocomplete: 'off', enterKeyHint: 'done' }); name.setAttribute('aria-label', 'השם שלך בטבלה');
-      name.addEventListener('input', () => { x.n = name.value.trim(); put('kupait_name', x.n); put('kupait_table', JSON.stringify(table)); });
+      if (x !== mine) {
+        name.textContent = x.n || 'בלי שם';
+        if (x.p) name.insertAdjacentHTML('beforebegin', `<i aria-hidden="true">${x.p === 'amnon' ? amnon('smug') : x.p === 'skull' ? sprite(JUNK.skull) : person(x.p, 'smug')}</i>`);
+        return tr;
+      }
+      Object.assign(name, { id: 'myName', value: x.n, placeholder: 'השם שלך', maxLength: 12, autocomplete: 'off', enterKeyHint: 'done' }); name.setAttribute('aria-label', 'השם שלך בטבלה');
+      name.addEventListener('input', () => { x.n = name.value.trim(); put('kupait_name', x.n); put('kupait_table', JSON.stringify(runs)); });
       name.addEventListener('keydown', e => { if (e.key === 'Enter') name.blur(); });
       return tr;
     }));
-    $('record').textContent = fmt(table[0]?.s || 0);
-    $('board').showModal(); $('boardGo').focus(); $('boardRows').querySelector('.mine')?.scrollIntoView({ block: 'nearest' });
+    $('board').showModal(); $('boardBody').scrollTop = 0; $('boardGo').focus(); $('boardRows').querySelector('.mine')?.scrollIntoView({ block: 'nearest' });
   }
   $('openBoard').addEventListener('click', () => board());
   $('boardClose').addEventListener('click', () => $('board').close());
