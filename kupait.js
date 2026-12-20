@@ -1,22 +1,11 @@
 // קופאית 2000: מבט מתוך העיניים של הקופאי.
 // עומק z: 0 = קצה המסוע ליד הלקוח, 1 = ליד הסורק.
 {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, STAGES = 12, KINDS = ['savta', 'guy', 'lady', 'teen', 'boss', 'girl', 'chef'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, KINDS = ['savta', 'guy', 'lady', 'teen', 'boss', 'girl', 'chef'];
   const SAY = {
     savta: ['יש לי קופון. איפה הוא...', 'פעם זה עלה לירה.'], guy: ['אני ממש ממהר!', 'יש פה קופה מהירה?'], lady: ['זה במבצע, נכון?', 'רק רגע, שכחתי חלב.'], teen: ['רק מסטיק. וזה. וזה.', 'אמא שלי משלמת.'],
     boss: ['יש לי ישיבה עוד דקה.', 'צריך חשבונית.'], girl: ['אפשר שקית?', 'מה? לא שמעתי, אוזניות.'], chef: ['זה למתכון סודי.', 'טרי? זה טרי?'], amnon: ['זה מהבית!', 'את החטיף הבאתי מהבית!'],
   };
-  const NEWS = { // מה חדש בשלב
-    1: 'לוחצים על מוצר כדי לסרוק אותו. גולגולות, נעליים וכלי עבודה לא סורקים!', 3: 'חדש: מוצרים הפוכים. לחיצה אחת הופכת אותם, לחיצה שנייה סורקת.',
-    5: 'אמנון בתור! החטיף האדום שלו מהבית. לא לסרוק אותו.', 8: 'חדש: מוצרים מתחזים. באמצע הדרך הם הופכים לגולגולת!', 12: 'שישי בצהריים. כל העיר בתור שלך.',
-  };
-  // הקושי בשלב k. בלי סוף משתמש באותה נוסחה, עם k שעולה לאט
-  const level = k => ({
-    customers: Math.min(8, 3 + Math.floor((k - 1) / 2)), min: Math.min(7, 3 + Math.floor(k / 3)), max: Math.min(10, 5 + Math.floor(k / 2)),
-    junk: Math.min(.38, .15 + .019 * k), gap: Math.max(.25, .62 - .03 * k), travel: Math.max(1.5, 3.6 - .17 * k), slack: Math.max(.86, 1.66 - .068 * k),
-    flip: k >= 3 ? Math.min(.3, .1 + .02 * k) : 0, fake: k >= 8 ? .12 : 0, amnon: k >= 5 ? .25 : 0,
-  });
-
   /* ---------- שמירה ---------- */
   let stars = [];
   try { stars = (JSON.parse(localStorage.getItem('kupait_stages')) || []).slice(0, STAGES).map(n => Math.min(3, Math.max(0, +n || 0))); } catch {}
@@ -24,18 +13,24 @@
   const starText = n => '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i>';
 
   /* ---------- מסלול השלבים ---------- */
-  const ROW = 112;
+  const ROW = 112, GAP = 96, BOTTOM = 150; // GAP = מקום לשלט של כל אזור
   function showMap(news, at = 0) {
     S = null; $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => ready(at)); }
     $('record').textContent = fmt(best('kupait_endless'));
-    const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - 80 - i * ROW, // שלב 1 למטה, ומטפסים למעלה
-      h = STAGES * ROW + 34;
+    const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - BOTTOM - i * ROW - Math.floor(i / PER) * GAP, // שלב 1 למטה, ומטפסים למעלה
+      h = STAGES * ROW + (WORLDS.length - 1) * GAP + BOTTOM - 30;
     let d = `M${x(0)} ${y(0)}`;
     for (let i = 1; i < STAGES; i++) d += `C${x(i - 1)} ${y(i - 1) - ROW / 2} ${x(i)} ${y(i) + ROW / 2} ${x(i)} ${y(i)}`;
+    const got = stars.reduce((a, b) => a + b, 0); $('total').textContent = `★ ${got}/${STAGES * 3}`;
+    let signs = '';
+    const bands = WORLDS.map((W, w) => { const top = w === WORLDS.length - 1 ? 0 : y((w + 1) * PER - 1) - ROW / 2 - 10, end = w ? y(w * PER - 1) - ROW / 2 - 10 : h; signs += `<h3 style="top:${end - 78}px"><span>אזור ${w + 1}</span>${W.name}</h3>`; return `<div class="band" style="top:${top}px;height:${end - top}px;background:${W.band}"></div>`; }).join('');
+    const stop = i => {
+      const boss = (i + 1) % PER === 0, pos = `style="left:${x(i)}%;top:${y(i)}px;--band:${WORLDS[Math.floor(i / PER)].band}"`, label = `שלב ${i + 1}${boss ? ', אמנון' : ''}${i > next ? ', נעול' : stars[i] ? `, ${stars[i]} כוכבים` : ''}`;
+      return `<button class="stop${i === next ? ' next' : ''}${boss ? ' boss' : ''}" id="stop${i + 1}" data-k="${i + 1}" ${pos} ${i > next ? 'disabled' : ''} aria-label="${label}">${boss ? `<span>${amnon(i < next ? 'annoyed' : 'smug')}</span><b>${i + 1}</b>` : i + 1}</button>` + (stars[i] ? `<div class="stars" ${pos}>${starText(stars[i])}</div>` : '');
+    };
     $('track').style.height = h + 'px';
-    $('track').innerHTML = `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${d}" stroke="#a0420a" stroke-width="40" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff6dc" stroke-width="28" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#d9600f" stroke-width="4" stroke-dasharray="2 14" vector-effect="non-scaling-stroke"/></g></svg>`
-      + Array.from({ length: STAGES }, (_, i) => `<button class="stop${i === next ? ' next' : ''}" id="stop${i + 1}" data-k="${i + 1}" style="left:${x(i)}%;top:${y(i)}px" ${i > next ? 'disabled' : ''} aria-label="שלב ${i + 1}${i > next ? ', נעול' : stars[i] ? `, ${stars[i]} כוכבים` : ''}">${i + 1}</button>${stars[i] ? `<div class="stars" style="left:${x(i)}%;top:${y(i)}px">${starText(stars[i])}</div>` : ''}`).join('');
+    $('track').innerHTML = `${bands}<div id="path"><svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${d}" stroke="#14181f" stroke-opacity=".3" stroke-width="40" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff6dc" stroke-width="28" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#b79f76" stroke-width="4" stroke-dasharray="2 14" vector-effect="non-scaling-stroke"/></g></svg>${signs}${Array.from({ length: STAGES }, (_, i) => stop(i)).join('')}</div>`;
     const focus = news && at ? at - 1 : Math.min(next, STAGES - 1);
     $('road').scrollTop = $('track').offsetTop + y(Math.max(0, focus)) - $('road').clientHeight * .6;
   }
@@ -46,30 +41,38 @@
   }
   function ready(k) { // k = מספר שלב, או 0 לבלי סוף
     audioOn(); setup(k); $('map').hidden = true; $('play').hidden = false; size(); paint();
-    const pics = !k || k >= 5 ? ['skull', 'shoe', 'snack'] : ['skull', 'shoe', 'wrench'];
-    card(`<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1><div class="art">${pics.map(p => sprite(JUNK[p])).join('')}</div><p>${k ? NEWS[k] || 'לסיים את כל התור לפני שנגמר הזמן. את אלה לא סורקים.' : 'כל לקוח שמסיימים מוסיף זמן, והקצב עולה לאט לאט. את אלה לא סורקים.'}</p>`
-      + `<p>${k ? `${S.total} לקוחות, ${Math.ceil(S.time)} שניות, ` : ''}פסילה אחת ונגמר.</p>`,
+    const L = S.L, news = NEWS[k], world = k && WORLDS[L.w], pic = n => n === '>' ? '<b>←</b>' : n === 'amnon' ? amnon('smug') : n === 'bagged' ? sprite(BAGGED) : n[0] === '^' ? `<span class="upside">${sprite(GOODS[n.slice(1)][1])}</span>` : n[0] === '*' ? `<span class="gold">${sprite(GOODS[n.slice(1)][1])}</span>` : sprite(JUNK[n] || GOODS[n][1]);
+    const ban = ['skull', ...L.bad, ...(!k || L.amnon ? ['snack'] : [])], things = k && L.boss ? S.left() : S.total;
+    card(`${k ? `<small class="zone" style="background:${world.band}">${world.name}</small>` : ''}<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1>${news ? `<div class="art">${news[1].map(pic).join('')}</div>` : ''}<p>${k ? news ? news[0] : 'לסיים את כל התור לפני שנגמר הזמן.' : 'כל לקוח שמסיימים מוסיף זמן, והקצב עולה לאט לאט.'}</p>`
+      + `<div class="ban"><span>לא סורקים:</span>${ban.map(p => sprite(JUNK[p])).join('')}</div><p>${k ? `${things} ${L.boss ? 'מוצרים' : 'לקוחות'}, ${Math.ceil(S.time)} שניות, ` : ''}פסילה אחת ונגמר.</p>`,
       [['לפתוח קופה', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
 
   /* ---------- לקוחות ---------- */
   let S = null, V = null;
   function customer(L, kind) {
-    const n = Math.round(rand(L.min, L.max)), list = [];
+    const n = Math.round(rand(L.min, L.max)), list = [], plain = () => ({ id: pick(L.pool), junk: false });
     for (let i = 0; i < n; i++) {
-      const junk = Math.random() < L.junk;
-      list.push(junk ? { id: pick(['skull', 'skull', 'skull', 'shoe', 'wrench']), junk } : { id: pick(Object.keys(GOODS)), junk, flip: Math.random() < L.flip, fake: Math.random() < L.fake });
+      const junk = Math.random() < L.junk, it = junk ? { id: pick(['skull', 'skull', 'skull', ...L.bad]), junk } : plain(); let p = Math.random();
+      if (!junk) { // לכל היותר הפתעה אחת למוצר
+        if ((p -= L.flip) < 0) it.flip = true; else if ((p -= L.fake) < 0) it.fake = true; else if ((p -= L.six || 0) < 0) { it.id = 'six'; it.taps = 3; } else if ((p -= L.gold || 0) < 0) it.gold = true;
+        else if (ROUND.includes(it.id) && Math.random() < L.roll) it.roll = rand(.3, .55);
+      }
+      if (!it.fake && !it.gold && !it.roll && Math.random() < L.bag) it.bag = true;
+      list.push(it);
     }
-    for (let i = 0; i < 2; i++) if (list.filter(x => !x.junk && !x.fake).length < 2) list[i] = { id: pick(Object.keys(GOODS)), junk: false };
-    if (kind === 'amnon') list.splice(1 + Math.floor(Math.random() * (list.length - 1)), 0, { id: 'snack', junk: true });
-    return { kind, list, cost: 1.9 + list.length * L.gap + list.reduce((s, x) => s + (x.junk ? .1 : x.flip ? .8 : .5), 0) };
+    for (let i = 0; i < 2; i++) if (list.filter(x => !x.junk && !x.fake && !x.gold).length < 2) list[i] = plain();
+    if (kind === 'amnon') for (let i = 0; i < L.snacks; i++) list.splice(1 + Math.floor(Math.random() * (list.length - 1)), 0, { id: 'snack', junk: true });
+    return { kind, list, cost: 1.9 + list.length * L.gap + list.reduce((s, x) => s + (x.junk ? .1 : x.flip ? .8 : x.taps ? 1.2 : .5) + (x.bag && !x.junk ? .3 : 0), 0) };
   }
   const nextKind = (L, last) => last !== 'amnon' && Math.random() < L.amnon ? 'amnon' : pick(KINDS.filter(k => k !== last));
   function setup(k) {
-    const L = level(k || 1), queue = [];
-    S = { k, L, queue, score: 0, lives: 1, combo: 0, bad: '', served: 0, items: [], phase: 'idle', t: 0, belt: 0, flash: 0, bill: 0, bagged: 0, since: 0, cur: null, done: false, total: k ? L.customers : 0 };
-    for (let i = 0; i < (k ? L.customers : 3); i++) queue.push(customer(L, k === 5 && i % 2 || k > 5 && i === 1 ? 'amnon' : nextKind(L, queue.at(-1)?.kind)));
-    if (k && !queue.some(c => c.list.some(x => x.junk))) queue[1].list.push({ id: 'skull', junk: true });
+    const L = k ? stageLevel(k) : endlessLevel(0), queue = [];
+    S = { k, L, queue, score: 0, lives: 1, combo: 0, bad: '', served: 0, items: [], phase: 'idle', t: 0, belt: 0, flash: 0, bill: 0, bagged: 0, since: 0, cur: null, done: false, total: k ? L.customers : 0, clock: 0, speed: 1, night: false };
+    S.left = () => [...(S.cur ? [S.cur] : []), ...S.queue].reduce((n, c) => n + c.list.slice(c.out || 0).filter(x => !x.junk).length, 0) + S.items.filter(x => !x.junk).length;
+    $('play').style.setProperty('--wall', L.wall); $('night').className = ''; $('event').textContent = ''; $('countName').textContent = L.boss ? 'מוצרים' : 'לקוחות';
+    for (let i = 0; i < (k ? L.customers : 3); i++) queue.push(customer(L, L.boss || k === 5 && i % 2 || k > 5 && i === 1 && queue[0].kind !== 'amnon' ? 'amnon' : nextKind(L, queue.at(-1)?.kind)));
+    if (k && !queue.some(c => c.list.some(x => x.junk))) queue.at(-1).list.push({ id: 'skull', junk: true });
     S.time = S.full = k ? queue.reduce((s, c) => s + c.cost, 0) * L.slack : 30;
     $('items').innerHTML = ''; $('say').textContent = ''; $('combo').textContent = ''; $('stamp').hidden = true; $('dark').style.opacity = 0;
     document.querySelectorAll('.shot').forEach(e => e.remove());
@@ -78,39 +81,43 @@
   const colors = kind => kind === 'amnon' ? ['#6f9cc4', '#f3bd94', '#dc9a6f'] : [PEOPLE[kind].top, PEOPLE[kind].skin, PEOPLE[kind].dark];
   const face = (c, mood) => { if (c.mood !== mood) { c.mood = mood; $('cust').innerHTML = c.kind === 'amnon' ? amnon(mood === 'happy' ? 'smug' : mood) : person(c.kind, mood === 'furious' ? 'annoyed' : mood); } };
   function enter() {
-    if (!S.k) { S.L = level(1 + S.served / 2); while (S.queue.length < 3) S.queue.push(customer(S.L, nextKind(S.L, S.queue.at(-1)?.kind))); }
+    if (!S.k) { S.L = endlessLevel(S.served); while (S.queue.length < 3) S.queue.push(customer(S.L, nextKind(S.L, S.queue.at(-1)?.kind))); }
     S.gone?.forEach(a => a.cancel()); S.gone = null;
     const c = S.cur = S.queue.shift();
     c.out = 0; c.wait = 0; S.phase = 'enter'; S.t = .5; S.bill = 0; S.bagged = 0;
     face(c, 'smug'); const [a, b, d] = colors(c.kind);
     $('palm1').innerHTML = $('palm2').innerHTML = palm(a, b, d);
-    $('say').textContent = pick(SAY[c.kind]);
-    ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i]; $(id).innerHTML = q ? q.kind === 'amnon' ? amnon('smug') : person(q.kind, 'smug') : ''; });
+    $('say').textContent = S.L.boss ? pick(['קניתי את כל הסופר!', 'זה רק לשבת.', 'יש לי עוד עגלה בחוץ.']) : pick(SAY[c.kind]);
+    ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i] || S.L.boss && { kind: KINDS[(S.k / PER + i * 3) % KINDS.length] }; $(id).innerHTML = q ? q.kind === 'amnon' ? amnon('smug') : person(q.kind, 'smug') : ''; });
     for (const id of ['cust', 'palm1', 'palm2']) $(id).animate([{ translate: V.W * .6 + 'px 0' }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
   }
   function leave() {
     S.phase = 'leave'; S.t = .55; S.served++; face(S.cur, 'happy');
     for (const it of [...S.items]) toss(it);
     tone(1320, .1, 'triangle', .14); tone(1760, .2, 'triangle', .14, 1760, .09);
-    $('say').textContent = S.cur.kind === 'amnon' ? 'יקר! אבל בסדר.' : 'תודה!';
+    $('say').textContent = S.L.boss ? 'טוב, ניצחת. הפעם.' : S.cur.kind === 'amnon' ? 'יקר! אבל בסדר.' : 'תודה!';
     if (!S.k) { const more = S.cur.cost * Math.max(.3, S.L.slack * .85 - S.served * .008); S.time = Math.min(60, S.time + more); fly(`\u200E+${Math.round(more)} שניות`, V.cx, V.farY - 30); }
     S.gone = ['cust', 'palm1', 'palm2'].map(id => $(id).animate([{ translate: '0 0' }, { translate: -V.W * .75 + 'px 0' }], { duration: 330, delay: 200, easing: 'ease-in', fill: 'forwards' }));
   }
 
   /* ---------- מוצרים ---------- */
+  function show(it) { // מצייר את המוצר לפי המצב שלו
+    it.el.className = 'item' + (it.bag ? '' : it.junk ? ' junk' : it.flip ? ' upside' : it.gold ? ' gold' : '');
+    it.el.innerHTML = it.bag ? sprite(BAGGED) : sprite(it.junk ? JUNK[it.id] : GOODS[it.id][1]) + (it.flip ? '<i></i>' : it.taps > 1 ? `<i class="n">${it.taps}</i>` : it.gold ? '<i class="n">‎+3</i>' : '');
+  }
+  function open(it) { it.bag = false; it.safe = it.age + .45; show(it); it.el.firstChild.animate([{ scale: '1.35' }, { scale: '1' }], 200); tone(360, .09, 'triangle', .12, 620); }
   function spawn() {
     const c = S.cur, lanes = [-1, 0, 1].filter(l => !S.items.some(o => o.lane === l && o.z < .3));
     if (!lanes.length) return false;
     const it = { ...c.list[c.out++], lane: pick(lanes), z: 0, age: 0, el: document.createElement('div') };
-    it.el.className = 'item' + (it.junk ? ' junk' : it.flip ? ' upside' : ''); it.el.innerHTML = sprite(it.junk ? JUNK[it.id] : GOODS[it.id][1]) + (it.flip ? '<i></i>' : '');
-    it.el.item = it; $('items').append(it.el); S.items.push(it); place(it);
+    it.lx = it.lane; show(it); it.el.item = it; $('items').append(it.el); S.items.push(it); place(it);
     $(it.lane < 0 ? 'palm1' : 'palm2').animate([{ translate: '0 0' }, { translate: `0 ${V.s * .35}px` }, { translate: '0 0' }], { duration: 260 });
     return true;
   }
   const depth = z => V.farY + (V.nearY - V.farY) * (z * .62 + z * z * .38);
   function place(it) {
     const y = depth(it.z), f = (y - V.farY) / (V.nearY - V.farY), w = V.farW + (V.nearW - V.farW) * f, a = Math.min(1, it.age / .22);
-    it.x = V.cx + it.lane * w * .64; it.y = y + V.s * .12 - Math.sin(a * Math.PI) * V.s * .5 - (1 - a) * V.s * .5; it.size = .56 + .5 * f;
+    it.x = V.cx + it.lx * w * .64; it.y = y + V.s * .12 - Math.sin(a * Math.PI) * V.s * .5 - (1 - a) * V.s * .5; it.size = .56 + .5 * f;
     it.el.style.transform = at(it.x, it.y, it.size); it.el.style.zIndex = 10 + Math.round(it.z * 50);
   }
   const at = (x, y, k, r = 0) => `translate(${x}px,${y}px) translate(-50%,-100%) scale(${k}) rotate(${r}deg)`;
@@ -126,14 +133,17 @@
   }
   function hit(it) {
     if (!S || S.phase === 'end' || S.phase === 'idle' || !S.items.includes(it)) return;
+    if (it.bag) return open(it);
     if (it.junk) return it.age > (it.safe || .25) && foul(it);
     if (it.flip) { it.flip = false; it.el.querySelector('i')?.remove(); it.el.classList.remove('upside'); it.el.firstChild.animate([{ rotate: '180deg' }, { rotate: '0deg' }], { duration: 170, easing: 'ease-out' }); tone(520, .05, 'triangle', .12); return; }
     reach(it);
+    if (it.taps > 1) { it.taps--; show(it); it.el.firstChild.animate([{ translate: '0 -14%' }, { translate: '0 0' }], 140); tone(420 + it.taps * -60, .07, 'square', .1); return; }
+    if (it.gold) { S.time = Math.min(S.full, S.time + 3); tone(1568, .2, 'triangle', .14, 2093); }
     const s = it.size, x = it.x, y = it.y;
     drop(it, [{ transform: at(x, y, s) }, { transform: at(V.cx, V.scanY + V.s * .4, 1, -8), offset: .45 }, { transform: at(V.bagX, V.H - V.s * .4, .55, 25) }], 380);
     S.combo++; S.since = 0; S.bagged++; S.bill += GOODS[it.id][0]; S.flash = .16;
     const m = Math.min(4, 1 + Math.floor(S.combo / 6)), pts = 1000 * m;
-    S.score += pts; fly('\u200E+' + fmt(pts), x, y - V.s * .7);
+    S.score += pts; fly(it.gold ? '\u200E+3 שניות' : '\u200E+' + fmt(pts), x, y - V.s * .7);
     tone(1080 + Math.min(S.combo, 24) * 14, .08, 'square', .11);
   }
   function foul(it) {
@@ -148,7 +158,7 @@
   /* ---------- לולאה ---------- */
   function tick(dt) {
     if (S.phase === 'end') return;
-    S.time -= dt; S.t -= dt; S.flash -= dt; S.belt = (S.belt + dt / S.L.travel) % 1;
+    S.time -= dt; S.t -= dt; S.flash -= dt; S.belt = (S.belt + dt * S.speed / S.L.travel) % 1;
     if ((S.since += dt) > 3.5) S.combo = 0;
     const c = S.cur;
     if (S.phase === 'enter' && S.t <= 0) { S.phase = 'serve'; S.t = 0; }
@@ -158,11 +168,22 @@
       if (c.out === c.list.length && !S.items.some(it => !it.junk)) leave();
       else if (S.time < S.full * .25 || S.time < 6) face(c, 'annoyed');
     } else if (S.phase === 'leave' && S.t <= 0) { if (S.k && !S.queue.length) return win(); enter(); }
+    S.clock += dt; const on = S.phase === 'serve';
+    const fast = on && S.L.surge && S.clock % 5.5 > 4, dark = on && S.L.night && S.clock % 6.5 > 4.9;
+    if (fast !== S.speed > 1) { S.speed = fast ? 2.4 : 1; $('event').textContent = fast ? 'המסוע מחליק!' : ''; if (fast) tone(300, .4, 'sawtooth', .05, 900); }
+    if (dark !== S.night) { S.night = dark; $('night').className = dark ? 'on' : ''; $('event').textContent = dark ? 'הפסקת חשמל!' : ''; tone(dark ? 200 : 500, .12, 'square', .06, dark ? 70 : 700); }
+    for (const it of S.items) if (it.roll && it.z > it.roll) { // מתגלגל לנתיב פנוי
+      const free = [it.lane - 1, it.lane + 1].filter(l => Math.abs(l) < 2 && !S.items.some(o => o.lane === l && Math.abs(o.z - it.z) < .33));
+      if (free.length) { it.lane = pick(free); it.roll = 0; it.spin = 0; } else if (it.z > .8) it.roll = 0;
+    }
     for (const l of [-1, 0, 1]) { // בכל נתיב המוצר הקדמי עוצר ליד הסורק, והאחרים מאחוריו
       let stop = 1;
       for (const it of S.items.filter(o => o.lane === l).sort((a, b) => b.z - a.z)) {
-        it.age += dt; if (it.age > .2) it.z = Math.min(Math.max(stop, it.z), it.z + dt / S.L.travel);
-        if (it.fake && it.z > .42) { it.fake = it.flip = false; it.junk = true; it.safe = it.age + .45; it.id = 'skull'; it.el.className = 'item junk'; it.el.innerHTML = sprite(JUNK.skull); it.el.firstChild.animate([{ scale: '1.5' }, { scale: '1' }], 220); tone(240, .12, 'sawtooth', .07, 150); }
+        it.age += dt; if (it.age > .2) it.z = Math.min(Math.max(stop, it.z), it.z + dt * S.speed / S.L.travel);
+        if (it.lx !== it.lane) { const go = it.lane - it.lx, step = Math.min(Math.abs(go), dt * 3.4) * Math.sign(go); it.lx = Math.abs(go) < .01 ? it.lane : it.lx + step; it.spin += step * 360; it.el.firstChild.style.rotate = it.lx === it.lane ? '' : it.spin + 'deg'; }
+        if (it.bag && it.z > .55) open(it);
+        if (it.gold && it.z >= 1 && (it.wait = (it.wait || 0) + dt) > .8) { toss(it); continue; }
+        if (it.fake && it.z > .42) { it.fake = it.flip = false; it.junk = true; it.safe = it.age + .45; it.id = 'skull'; show(it); it.el.firstChild.animate([{ scale: '1.5' }, { scale: '1' }], 220); tone(240, .12, 'sawtooth', .07, 150); }
         if (it.junk && it.z >= 1) { toss(it); continue; }
         stop = it.z - .31; place(it);
       }
@@ -172,7 +193,7 @@
   }
   function paint() {
     const n = Math.max(0, Math.ceil(S.time));
-    $('score').textContent = fmt(S.score); $('lives').className = S.lives ? '' : 'out'; $('count').textContent = S.k ? `${Math.min(S.total, S.served + 1)}/${S.total}` : S.served;
+    $('score').textContent = fmt(S.score); $('lives').className = S.lives ? '' : 'out'; $('count').textContent = S.L.boss ? S.left() : S.k ? `${Math.min(S.total, S.served + 1)}/${S.total}` : S.served;
     $('secs').textContent = n + ' שניות'; $('left').style.transform = `scaleX(${Math.max(0, Math.min(1, S.time / (S.k ? S.full : 60)))})`; $('clock').className = S.time < Math.max(6, S.k ? S.full * .2 : 0) ? 'hurry' : '';
     $('combo').textContent = S.combo >= 3 ? `קומבו ${S.combo}${S.combo >= 6 ? ' ×' + Math.min(4, 1 + Math.floor(S.combo / 6)) : ''}` : '';
     $('bill').textContent = '₪' + S.bill.toFixed(2); $('bagged').textContent = S.bagged || '';
@@ -216,11 +237,11 @@
     S.phase = 'end'; const k = S.k, sec = Math.ceil(S.time), bonus = sec * 500; S.score += bonus; paint();
     const part = S.time / S.full, n = part > .28 ? 3 : part > .12 ? 2 : 1, top = saveBest('kupait', S.score);
     stars[k - 1] = Math.max(n, stars[k - 1] || 0); keep(); snd.level();
-    card(`<h1>${k === STAGES ? 'גמרת את המסלול!' : 'התור נגמר!'}</h1><div class="big">${starText(n)}</div><div class="num">${fmt(S.score)}</div><p>${top ? 'שיא חדש! ' : ''}נשארו ${sec} שניות, בונוס של ${fmt(bonus)} נקודות.</p>`,
+    card(`<h1>${k === STAGES ? 'גמרת את כל המסלול!' : S.L.boss ? 'עברת את אמנון!' : 'התור נגמר!'}</h1><div class="big">${starText(n)}</div><div class="num">${fmt(S.score)}</div><p>${top ? 'שיא חדש! ' : ''}נשארו ${sec} שניות, בונוס של ${fmt(bonus)} נקודות.</p>`,
       k === STAGES ? [['למסלול השלבים', () => showMap()]] : [['לשלב ' + (k + 1), () => ready(k + 1)], ['למסלול השלבים', () => showMap()]]);
   }
   function lose(why) {
-    const me = S; S.phase = 'end'; $('lives').className = 'out'; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
+    const me = S, rest = S.left(); S.phase = 'end'; $('lives').className = 'out'; $('night').className = ''; $('event').textContent = ''; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
     face(S.cur, 'furious'); for (const it of [...S.items]) toss(it);
     ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i] || { kind: KINDS[i] }; $(id).innerHTML = q.kind === 'amnon' ? amnon('furious') : person(q.kind, 'annoyed'); });
     let top = false; if (!S.k) { top = saveBest('kupait_endless', S.score); }
@@ -237,7 +258,7 @@
     setTimeout(() => { if (me === S) $('dark').style.opacity = 1; }, 350 + N * 130 + 700);
     setTimeout(() => {
       if (me !== S) return;
-      const left = S.total - S.served, reason = why === 'foul' ? { skull: 'סרקת גולגולת.', shoe: 'סרקת נעל.', wrench: 'סרקת מפתח ברגים.', snack: 'סרקת את החטיף מהבית.' }[S.bad] : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
+      const left = S.total - S.served, reason = why === 'foul' ? { skull: 'סרקת גולגולת.', shoe: 'סרקת נעל.', wrench: 'סרקת מפתח ברגים.', snack: 'סרקת את החטיף מהבית.', sock: 'סרקת גרב.', bone: 'סרקת שלד של דג.', spider: 'סרקת עכביש.' }[S.bad] : S.L.boss ? `הזמן נגמר, ו${rest === 1 ? 'נשאר מוצר אחד' : `נשארו ${rest} מוצרים`}.` : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
       showMap([S.k ? `חטפת פטריות בשלב ${S.k}` : 'חטפת פטריות!', S.k ? `${reason} ` : `${reason} ${S.served === 1 ? 'לקוח אחד' : S.served + ' לקוחות'}, ${fmt(S.score)} נקודות.${top ? ' שיא חדש!' : ''}`], S.k);
     }, 350 + N * 130 + 1500);
   }
@@ -273,7 +294,7 @@
   $('howto').addEventListener('click', rules);
 
   /* ---------- חיבורים ---------- */
-  $('back1').innerHTML = `<rect width="800" height="420" fill="#ffd65c"/><g opacity=".5">${shelfRow(150, 4)}${shelfRow(250, 1)}${shelfRow(350, 6)}</g><path d="M0 0h800v34H0z" fill="#fff3c4"/><g fill="#fff"><path d="M90 34h150l-14 16H104zM325 34h150l-14 16H339zM560 34h150l-14 16H574z"/></g>`;
+  $('back1').innerHTML = `<rect width="800" height="420" style="fill:var(--wall)"/><g opacity=".5">${shelfRow(150, 4)}${shelfRow(250, 1)}${shelfRow(350, 6)}</g><path d="M0 0h800v34H0z" fill="#fff" opacity=".6"/><g fill="#fff"><path d="M90 34h150l-14 16H104zM325 34h150l-14 16H339zM560 34h150l-14 16H574z"/></g>`;
   $('hand1').innerHTML = $('hand2').innerHTML = HAND; $('bag').insertAdjacentHTML('afterbegin', BAG);
   $('items').addEventListener('pointerdown', e => { const el = e.target.closest('.item'); if (el) { e.preventDefault(); hit(el.item); } });
   addEventListener('keydown', e => { // רווח = המוצר הקדמי, 1 2 3 = לפי נתיב

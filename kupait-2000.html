@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קופאית 2000</title>
-<meta name="claude:search" content="קופאית 2000 הוא משחק קופה בעברית מנקודת המבט של הקופאי. לקוחות מצוירים מניחים מוצרים על המסוע, וסורקים אותם לפני שנגמר הזמן בלי לסרוק גולגולות. יש מסלול של 12 שלבים ומצב בלי סוף, ומי שמפסיד חוטף פטריות. A first-person supermarket cashier arcade game with stages and an endless mode.">
+<meta name="claude:search" content="קופאית 2000 הוא משחק קופה בעברית מנקודת המבט של הקופאי. לקוחות מצוירים מניחים מוצרים על המסוע, וסורקים אותם לפני שנגמר הזמן בלי לסרוק גולגולות. יש מסלול של 50 שלבים בחמישה אזורים ומצב בלי סוף, ומי שמפסיד חוטף פטריות. A first-person supermarket cashier arcade game with stages and an endless mode.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="kupait.css">
@@ -15,12 +15,12 @@
     <div id="top"><h1>קופאית 2000</h1><button id="howto">חוקים</button></div>
     <div id="news" role="status" hidden></div>
     <button id="endless"><b>בלי סוף</b><span>עד שמפסידים. מתקשה לאט לאט.</span><strong><small>שיא</small><span id="record">0</span></strong></button>
-    <h2>מסלול השלבים</h2>
+    <h2>מסלול השלבים<span id="total"></span></h2>
   </div></header>
   <div id="road"><div id="track"></div></div>
 </div>
 <div id="play" hidden>
-  <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div>לקוחות<b id="count">0</b></div><div class="lives">חיים<b id="lives">♥&#xFE0E;</b></div></div>
+  <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div><span id="countName">לקוחות</span><b id="count">0</b></div><div class="lives">חיים<b id="lives">♥&#xFE0E;</b></div></div>
   <div id="clock"><div id="left"></div><b id="secs"></b></div>
   <div id="scene">
     <svg id="back1" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -28,10 +28,11 @@
     <canvas id="counter"></canvas>
     <div class="palm" id="palm1"></div><div class="palm" id="palm2"></div>
     <div id="items"></div>
+    <div id="night"></div>
     <div id="till"><div>לתשלום<b id="bill"></b></div></div>
     <div id="bag"><b id="bagged"></b></div>
     <div class="hand" id="hand1"></div><div class="hand" id="hand2"></div>
-    <div id="say" aria-live="polite"></div><div id="combo"></div><div id="stamp" hidden></div><div id="flash"></div><div id="dark"></div>
+    <div id="say" aria-live="polite"></div><div id="combo"></div><div id="event" role="status"></div><div id="stamp" hidden></div><div id="flash"></div><div id="dark"></div>
   </div>
 </div>
 <div class="over" id="card" hidden></div>
@@ -43,6 +44,7 @@
 </dialog>
 <script src="shared.js"></script>
 <script src="kupait-art.js"></script>
+<script src="kupait-stages.js"></script>
 <script src="kupait.js"></script>
 </body>
 </html>
