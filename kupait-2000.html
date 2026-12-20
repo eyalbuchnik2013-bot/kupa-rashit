@@ -10,15 +10,17 @@
 <link rel="stylesheet" href="kupait.css">
 </head>
 <body>
-<div id="map"><div>
-  <h1>קופאית 2000</h1>
-  <div id="news" role="status" hidden></div>
-  <button id="endless"><b>בלי סוף</b><span>ממשיכים עד שמפסידים, וזה נהיה קשה לאט לאט.</span><strong><small>שיא</small><span id="record">0</span></strong></button>
-  <h2>מסלול השלבים</h2>
-  <div id="track"></div>
-</div></div>
+<div id="map">
+  <header><div>
+    <div id="top"><h1>קופאית 2000</h1><button id="howto">חוקים</button></div>
+    <div id="news" role="status" hidden></div>
+    <button id="endless"><b>בלי סוף</b><span>עד שמפסידים. מתקשה לאט לאט.</span><strong><small>שיא</small><span id="record">0</span></strong></button>
+    <h2>מסלול השלבים</h2>
+  </div></header>
+  <div id="road"><div id="track"></div></div>
+</div>
 <div id="play" hidden>
-  <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div>לקוחות<b id="count">0</b></div><div class="lives">פסילות<b id="lives"></b></div></div>
+  <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div>לקוחות<b id="count">0</b></div><div class="lives">חיים<b id="lives">♥&#xFE0E;</b></div></div>
   <div id="clock"><div id="left"></div><b id="secs"></b></div>
   <div id="scene">
     <svg id="back1" viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -33,6 +35,12 @@
   </div>
 </div>
 <div class="over" id="card" hidden></div>
+<dialog id="rules" aria-label="חוקי המשחק">
+  <div id="rulesTop"><b>חוקי הקופה</b><button id="skip">דלג</button></div>
+  <div id="pages" tabindex="-1"></div>
+  <div id="dots" aria-hidden="true"></div>
+  <div id="rulesNav"><button id="back">הקודם</button><button id="next" class="go">הבא</button></div>
+</dialog>
 <script src="shared.js"></script>
 <script src="kupait-art.js"></script>
 <script src="kupait.js"></script>

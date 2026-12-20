@@ -29,14 +29,15 @@
     S = null; $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => ready(at)); }
     $('record').textContent = fmt(best('kupait_endless'));
-    const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => 62 + i * ROW, h = STAGES * ROW + 20;
+    const next = stars.findIndex(n => !n) < 0 ? stars.length : stars.findIndex(n => !n), x = i => 50 + Math.sin(i * 1.05) * 32, y = i => h - 80 - i * ROW, // שלב 1 למטה, ומטפסים למעלה
+      h = STAGES * ROW + 34;
     let d = `M${x(0)} ${y(0)}`;
-    for (let i = 1; i < STAGES; i++) d += `C${x(i - 1)} ${y(i - 1) + ROW / 2} ${x(i)} ${y(i) - ROW / 2} ${x(i)} ${y(i)}`;
+    for (let i = 1; i < STAGES; i++) d += `C${x(i - 1)} ${y(i - 1) - ROW / 2} ${x(i)} ${y(i) + ROW / 2} ${x(i)} ${y(i)}`;
     $('track').style.height = h + 'px';
     $('track').innerHTML = `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${d}" stroke="#a0420a" stroke-width="40" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#fff6dc" stroke-width="28" vector-effect="non-scaling-stroke"/><path d="${d}" stroke="#d9600f" stroke-width="4" stroke-dasharray="2 14" vector-effect="non-scaling-stroke"/></g></svg>`
       + Array.from({ length: STAGES }, (_, i) => `<button class="stop${i === next ? ' next' : ''}" id="stop${i + 1}" data-k="${i + 1}" style="left:${x(i)}%;top:${y(i)}px" ${i > next ? 'disabled' : ''} aria-label="שלב ${i + 1}${i > next ? ', נעול' : stars[i] ? `, ${stars[i]} כוכבים` : ''}">${i + 1}</button>${stars[i] ? `<div class="stars" style="left:${x(i)}%;top:${y(i)}px">${starText(stars[i])}</div>` : ''}`).join('');
-    const focus = news ? at - 1 : Math.min(next, STAGES - 1);
-    $('map').scrollTop = focus < 2 ? 0 : $('track').offsetTop + y(focus) - $('map').clientHeight / 2;
+    const focus = news && at ? at - 1 : Math.min(next, STAGES - 1);
+    $('road').scrollTop = $('track').offsetTop + y(Math.max(0, focus)) - $('road').clientHeight * .6;
   }
   function card(html, buttons) {
     $('card').innerHTML = html + buttons.map((b, i) => `<button class="${i ? 'alt' : 'go'}" id="cardBtn${i}">${b[0]}</button>`).join('');
@@ -47,7 +48,7 @@
     audioOn(); setup(k); $('map').hidden = true; $('play').hidden = false; size(); paint();
     const pics = !k || k >= 5 ? ['skull', 'shoe', 'snack'] : ['skull', 'shoe', 'wrench'];
     card(`<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1><div class="art">${pics.map(p => sprite(JUNK[p])).join('')}</div><p>${k ? NEWS[k] || 'לסיים את כל התור לפני שנגמר הזמן. את אלה לא סורקים.' : 'כל לקוח שמסיימים מוסיף זמן, והקצב עולה לאט לאט. את אלה לא סורקים.'}</p>`
-      + `<p>${k ? `${S.total} לקוחות, ${Math.ceil(S.time)} שניות, ` : ''}3 פסילות וזהו.</p>`,
+      + `<p>${k ? `${S.total} לקוחות, ${Math.ceil(S.time)} שניות, ` : ''}פסילה אחת ונגמר.</p>`,
       [['לפתוח קופה', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
 
@@ -66,7 +67,7 @@
   const nextKind = (L, last) => last !== 'amnon' && Math.random() < L.amnon ? 'amnon' : pick(KINDS.filter(k => k !== last));
   function setup(k) {
     const L = level(k || 1), queue = [];
-    S = { k, L, queue, score: 0, lives: 3, combo: 0, fouls: 0, served: 0, items: [], phase: 'idle', t: 0, belt: 0, flash: 0, bill: 0, bagged: 0, since: 0, cur: null, done: false, total: k ? L.customers : 0 };
+    S = { k, L, queue, score: 0, lives: 1, combo: 0, bad: '', served: 0, items: [], phase: 'idle', t: 0, belt: 0, flash: 0, bill: 0, bagged: 0, since: 0, cur: null, done: false, total: k ? L.customers : 0 };
     for (let i = 0; i < (k ? L.customers : 3); i++) queue.push(customer(L, k === 5 && i % 2 || k > 5 && i === 1 ? 'amnon' : nextKind(L, queue.at(-1)?.kind)));
     if (k && !queue.some(c => c.list.some(x => x.junk))) queue[1].list.push({ id: 'skull', junk: true });
     S.time = S.full = k ? queue.reduce((s, c) => s + c.cost, 0) * L.slack : 30;
@@ -125,7 +126,7 @@
   }
   function hit(it) {
     if (!S || S.phase === 'end' || S.phase === 'idle' || !S.items.includes(it)) return;
-    if (it.junk) return foul(it);
+    if (it.junk) return it.age > (it.safe || .25) && foul(it);
     if (it.flip) { it.flip = false; it.el.querySelector('i')?.remove(); it.el.classList.remove('upside'); it.el.firstChild.animate([{ rotate: '180deg' }, { rotate: '0deg' }], { duration: 170, easing: 'ease-out' }); tone(520, .05, 'triangle', .12); return; }
     reach(it);
     const s = it.size, x = it.x, y = it.y;
@@ -136,11 +137,11 @@
     tone(1080 + Math.min(S.combo, 24) * 14, .08, 'square', .11);
   }
   function foul(it) {
-    S.lives--; S.fouls++; S.combo = 0; snd.bad(); toss(it); face(S.cur, 'happy');
+    S.lives = 0; S.bad = it.id; S.combo = 0; snd.bad(); toss(it); face(S.cur, 'happy');
     $('stamp').textContent = it.id === 'snack' ? 'זה מהבית!' : 'פסילה!'; $('stamp').hidden = false; clearTimeout(foul.t); foul.t = setTimeout(() => { $('stamp').hidden = true; }, 750);
     $('flash').animate([{ opacity: calm ? .25 : .55 }, { opacity: 0 }], 400);
     $('scene').classList.remove('shake'); void $('scene').offsetWidth; $('scene').classList.add('shake');
-    if (S.lives <= 0) lose('fouls');
+    lose('foul');
   }
   function fly(txt, x, y) { const f = document.createElement('div'); f.className = 'fly'; f.textContent = txt; f.style.left = Math.min(V.W - 110, Math.max(6, x - 34)) + 'px'; f.style.top = y + 'px'; $('scene').append(f); setTimeout(() => f.remove(), 900); }
 
@@ -161,7 +162,7 @@
       let stop = 1;
       for (const it of S.items.filter(o => o.lane === l).sort((a, b) => b.z - a.z)) {
         it.age += dt; if (it.age > .2) it.z = Math.min(Math.max(stop, it.z), it.z + dt / S.L.travel);
-        if (it.fake && it.z > .42) { it.fake = it.flip = false; it.junk = true; it.id = 'skull'; it.el.className = 'item junk'; it.el.innerHTML = sprite(JUNK.skull); it.el.firstChild.animate([{ scale: '1.5' }, { scale: '1' }], 220); tone(240, .12, 'sawtooth', .07, 150); }
+        if (it.fake && it.z > .42) { it.fake = it.flip = false; it.junk = true; it.safe = it.age + .45; it.id = 'skull'; it.el.className = 'item junk'; it.el.innerHTML = sprite(JUNK.skull); it.el.firstChild.animate([{ scale: '1.5' }, { scale: '1' }], 220); tone(240, .12, 'sawtooth', .07, 150); }
         if (it.junk && it.z >= 1) { toss(it); continue; }
         stop = it.z - .31; place(it);
       }
@@ -171,7 +172,7 @@
   }
   function paint() {
     const n = Math.max(0, Math.ceil(S.time));
-    $('score').textContent = fmt(S.score); $('lives').innerHTML = hearts(S.lives); $('count').textContent = S.k ? `${Math.min(S.total, S.served + 1)}/${S.total}` : S.served;
+    $('score').textContent = fmt(S.score); $('lives').className = S.lives ? '' : 'out'; $('count').textContent = S.k ? `${Math.min(S.total, S.served + 1)}/${S.total}` : S.served;
     $('secs').textContent = n + ' שניות'; $('left').style.transform = `scaleX(${Math.max(0, Math.min(1, S.time / (S.k ? S.full : 60)))})`; $('clock').className = S.time < Math.max(6, S.k ? S.full * .2 : 0) ? 'hurry' : '';
     $('combo').textContent = S.combo >= 3 ? `קומבו ${S.combo}${S.combo >= 6 ? ' ×' + Math.min(4, 1 + Math.floor(S.combo / 6)) : ''}` : '';
     $('bill').textContent = '₪' + S.bill.toFixed(2); $('bagged').textContent = S.bagged || '';
@@ -213,13 +214,13 @@
   /* ---------- סוף ---------- */
   function win() {
     S.phase = 'end'; const k = S.k, sec = Math.ceil(S.time), bonus = sec * 500; S.score += bonus; paint();
-    const n = Math.max(1, 3 - (S.fouls ? 1 : 0) - (S.time < S.full * .15 ? 1 : 0)), top = saveBest('kupait', S.score);
+    const part = S.time / S.full, n = part > .28 ? 3 : part > .12 ? 2 : 1, top = saveBest('kupait', S.score);
     stars[k - 1] = Math.max(n, stars[k - 1] || 0); keep(); snd.level();
     card(`<h1>${k === STAGES ? 'גמרת את המסלול!' : 'התור נגמר!'}</h1><div class="big">${starText(n)}</div><div class="num">${fmt(S.score)}</div><p>${top ? 'שיא חדש! ' : ''}נשארו ${sec} שניות, בונוס של ${fmt(bonus)} נקודות.</p>`,
       k === STAGES ? [['למסלול השלבים', () => showMap()]] : [['לשלב ' + (k + 1), () => ready(k + 1)], ['למסלול השלבים', () => showMap()]]);
   }
   function lose(why) {
-    const me = S; S.phase = 'end'; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
+    const me = S; S.phase = 'end'; $('lives').className = 'out'; snd.over(); $('say').textContent = why === 'time' ? 'נמאס לנו לחכות!' : 'זה לא מהסופר!'; $('combo').textContent = '';
     face(S.cur, 'furious'); for (const it of [...S.items]) toss(it);
     ['wait1', 'wait2'].forEach((id, i) => { const q = S.queue[i] || { kind: KINDS[i] }; $(id).innerHTML = q.kind === 'amnon' ? amnon('furious') : person(q.kind, 'annoyed'); });
     let top = false; if (!S.k) { top = saveBest('kupait_endless', S.score); }
@@ -236,7 +237,7 @@
     setTimeout(() => { if (me === S) $('dark').style.opacity = 1; }, 350 + N * 130 + 700);
     setTimeout(() => {
       if (me !== S) return;
-      const left = S.total - S.served, reason = why === 'fouls' ? 'שלוש פסילות.' : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
+      const left = S.total - S.served, reason = why === 'foul' ? { skull: 'סרקת גולגולת.', shoe: 'סרקת נעל.', wrench: 'סרקת מפתח ברגים.', snack: 'סרקת את החטיף מהבית.' }[S.bad] : S.k ? `הזמן נגמר, ו${left === 1 ? 'נשאר לקוח אחד' : `נשארו ${left} לקוחות`} בתור.` : 'הזמן נגמר.';
       showMap([S.k ? `חטפת פטריות בשלב ${S.k}` : 'חטפת פטריות!', S.k ? `${reason} ` : `${reason} ${S.served === 1 ? 'לקוח אחד' : S.served + ' לקוחות'}, ${fmt(S.score)} נקודות.${top ? ' שיא חדש!' : ''}`], S.k);
     }, 350 + N * 130 + 1500);
   }
@@ -247,12 +248,36 @@
     s.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start();
   }
 
+  /* ---------- דפדפן החוקים ---------- */
+  const good = id => sprite(GOODS[id][1]), bad = id => sprite(JUNK[id]);
+  const RULES = [
+    ['belt', good('milk') + good('bread') + good('tomato'), 'סורקים מוצרים', 'כל לקוח מניח מוצרים על המסוע. לוחצים על מוצר, והוא נסרק ונכנס לשקית.'],
+    ['no', ['skull', 'shoe', 'wrench', 'snack'].map(k => `<span>${bad(k)}</span>`).join(''), 'את אלה לא סורקים', 'יש לך רק חיים אחד! סרקת אחד מאלה, והפסדת. פשוט נותנים להם לעבור.'],
+    ['queue', person('savta', 'annoyed') + person('chef', 'annoyed') + person('teen', 'annoyed'), 'הזמן רץ', 'צריך לסיים את כל התור לפני שהפס הכחול למעלה נגמר. ככל שנשאר יותר זמן, מקבלים יותר כוכבים.'],
+    ['swap', `<span class="upside">${good('cola')}</span><b>←</b>${good('cola')}<hr>${good('cheese')}<b>←</b>${bad('skull')}`, 'מוצרים עם הפתעה', 'מוצר הפוך? לחיצה אחת הופכת אותו, והשנייה סורקת. ויש מוצרים שהופכים לגולגולת באמצע הדרך!'],
+    ['boom', SPLAT + amnon('furious') + MUSHROOM, 'הפסדת? פטריות!', 'הלקוחות זורקים עליך פטריות, ואתה חוזר למסלול השלבים לנסות שוב.'],
+  ];
+  const book = $('pages'), page = () => Math.min(RULES.length - 1, Math.round(Math.abs(book.scrollLeft) / (book.clientWidth || 1)));
+  let cur = 0, idle;
+  const turn = n => { cur = Math.max(0, Math.min(RULES.length - 1, n)); book.scrollTo({ left: -cur * book.clientWidth, behavior: calm ? 'auto' : 'smooth' }); mark(); }; // בעברית גוללים שמאלה
+  const mark = () => { const n = cur; [...$('dots').children].forEach((e, i) => e.classList.toggle('on', i === n)); $('back').style.visibility = n ? '' : 'hidden'; $('next').textContent = n === RULES.length - 1 ? 'יאללה, לקופה!' : 'הבא'; };
+  function rules() { $('rules').showModal(); cur = 0; book.scrollTo({ left: 0, behavior: 'instant' }); mark(); $('next').focus(); }
+  book.innerHTML = RULES.map(([c, art, h, p], i) => `<section aria-label="חוק ${i + 1} מתוך ${RULES.length}"><div class="pic ${c}" aria-hidden="true">${art}</div><h2>${h}</h2><p>${p}</p></section>`).join('');
+  $('dots').innerHTML = '<i></i>'.repeat(RULES.length);
+  book.addEventListener('scroll', () => { clearTimeout(idle); idle = setTimeout(() => { if ($('rules').open) { cur = page(); mark(); } }, 130); }, { passive: true }); // גם החלקה באצבע
+  $('next').addEventListener('click', () => cur === RULES.length - 1 ? $('rules').close() : turn(cur + 1));
+  $('back').addEventListener('click', () => turn(cur - 1));
+  $('skip').addEventListener('click', () => $('rules').close());
+  $('rules').addEventListener('keydown', e => { const n = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (n) { e.preventDefault(); turn(cur + n); } });
+  $('rules').addEventListener('close', () => { try { localStorage.setItem('kupait_rules', '1'); } catch {} });
+  $('howto').addEventListener('click', rules);
+
   /* ---------- חיבורים ---------- */
   $('back1').innerHTML = `<rect width="800" height="420" fill="#ffd65c"/><g opacity=".5">${shelfRow(150, 4)}${shelfRow(250, 1)}${shelfRow(350, 6)}</g><path d="M0 0h800v34H0z" fill="#fff3c4"/><g fill="#fff"><path d="M90 34h150l-14 16H104zM325 34h150l-14 16H339zM560 34h150l-14 16H574z"/></g>`;
   $('hand1').innerHTML = $('hand2').innerHTML = HAND; $('bag').insertAdjacentHTML('afterbegin', BAG);
   $('items').addEventListener('pointerdown', e => { const el = e.target.closest('.item'); if (el) { e.preventDefault(); hit(el.item); } });
   addEventListener('keydown', e => { // רווח = המוצר הקדמי, 1 2 3 = לפי נתיב
-    if (!S || !$('card').hidden || S.phase === 'idle') return;
+    if (!S || $('rules').open || !$('card').hidden || S.phase === 'idle') return;
     const lane = { Digit1: -1, Digit2: 0, Digit3: 1 }[e.code]; if (e.code !== 'Space' && lane === undefined) return;
     e.preventDefault(); const it = S.items.filter(o => lane === undefined || o.lane === lane).sort((a, b) => b.z - a.z)[0]; if (it && !e.repeat) hit(it);
   });
@@ -261,4 +286,6 @@
   $('quit').addEventListener('click', () => showMap());
   new ResizeObserver(() => { if (S && $('scene').clientWidth) { size(); if (S.phase !== 'end') draw(); } }).observe($('scene'));
   showMap();
+  let seen = false; try { seen = localStorage.getItem('kupait_rules'); } catch {}
+  if (!seen) rules(); // בפעם הראשונה החוקים נפתחים לבד
 }
