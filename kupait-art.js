@@ -41,3 +41,13 @@ const HAND = '<svg viewBox="0 0 160 260" aria-hidden="true"><path d="M34 260l12-
 // היד של הלקוח, מונחת על הדלפק
 const palm = (top, skin, dark) => `<svg viewBox="0 0 80 90" aria-hidden="true"><path d="M16 0h44l4 42H14z" fill="${top}"/><path d="M14 36h50v10H14z" fill="${dark}" opacity=".35"/><path d="M16 44h46c8 10 8 24 4 36-2 7-10 7-11 0-1 8-11 9-13 1-2 8-12 7-13-1-3 6-11 4-12-3-2-12-4-22-1-33z" fill="${skin}"/><path d="M29 62v16M42 62v18M55 62v16" stroke="${dark}" stroke-width="3" stroke-linecap="round"/></svg>`;
 const BAG = '<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M36 34c0-34 48-34 48 0" fill="none" stroke="#d8dee6" stroke-width="8"/><path d="M10 34h100l-8 96H18z" fill="#fff"/><path d="M84 34h26l-8 96H78z" fill="#cfd7e1"/><path d="M14 64h92l-3 34H17z" fill="#e2342d"/><path d="M84 64h22l-3 34H81z" fill="#ad1f19"/></svg>';
+
+// כוכבה הקופאית, השחקן בהטרף ובג'עג'ע
+PEOPLE.kochava = { skin: '#f4c9a8', dark: '#dda57f', top: '#b01c46', top2: '#861334', hair: '#ecc566',
+  back: '<path d="M36 184c-16-46-8-142 64-142s80 96 64 142c-10 10-26 8-34-2H70c-8 10-24 12-34 2z"/>',
+  front: '<path d="M50 112c-8-44 14-66 46-66 36 0 62 20 54 66-12-10-26-24-34-44-14 20-40 34-66 44z"/>',
+  extra: '<path d="M84 150q8-6 16-2 8-4 16 2-8 12-16 12t-16-12z" fill="#b3224e"/><path d="M76 180q24 18 48 0" fill="none" stroke="#dcae3c" stroke-width="5"/><path d="M126 204h34v17h-34z" fill="#fff"/><path d="M131 212h24" stroke="#8b93a0" stroke-width="4"/>' };
+// אמנון בבגדים אחרים: כובע ואפודה בצבעים שונים
+const LOOKS = [[], ['#8a3b2e', '#6b2a20', '#5d7f8c', '#46636e'], ['#3d5a8a', '#2c4369', '#b5544a', '#8f3d35'], ['#6b4a7e', '#503660', '#7f9a55', '#637a40'], ['#b5832f', '#8d6420', '#7a5c86', '#5e4568']];
+const PARTS = ['#52685c', '#40534a', '#c09a5e', '#9c7a44'];
+const outfit = (svg, i) => LOOKS[i % LOOKS.length].reduce((s, c, j) => s.replaceAll(PARTS[j], c), svg);

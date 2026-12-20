@@ -1,0 +1,130 @@
+/* מסך המשחק של ג'עג'ע את האמנון. המסלול, הטבלה והחוקים ב-arcade.css */
+:root{--bg:#14719e;--pink:#e0218a}
+#map h1{font-size:clamp(26px,8.3vw,46px)}
+#scene{position:relative;flex:1;min-height:0;background:var(--wall);overflow:hidden}
+#shelf{position:absolute;inset:0 0 22%;width:100%;height:78%;opacity:.45}
+#floor{position:absolute;inset:78% 0 0;background:linear-gradient(#e9e4d8,#cfc8b8);border-top:5px solid #b9b1a0}
+#say{position:absolute;z-index:7;top:8px;left:12px;right:12px;display:grid;place-content:center;max-width:560px;min-height:62px;margin:auto;padding:6px 14px 8px;border-radius:18px;background:#fff;font-weight:700;font-size:clamp(17px,4.9vw,22px);line-height:1.28;text-align:center;text-wrap:balance;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#say::after{content:"";position:absolute;top:calc(100% - 1px);left:24%;border:13px solid transparent;border-top:16px solid #fff;border-bottom:0}
+#say small{display:block;font-size:15px;line-height:1.3}
+#say big{font:400 clamp(25px,7.4vw,33px)/1.1 "Secular One",Rubik,sans-serif;color:#14719e}
+/* חלום: בועת מחשבה */
+#say.dream{border-radius:34px}
+#say.dream::after{top:calc(100% + 3px);left:25%;width:15px;height:15px;border:0;border-radius:50%;background:#fff;box-shadow:-11px 16px 0 -3px #fff}
+#say.pop{animation:say .25s ease-out}
+@keyframes say{from{transform:scale(.9);opacity:0}}
+#fig{position:absolute;z-index:2;left:0;top:0;transform-origin:50% 100%;will-change:transform}
+#fig.near{transition:transform .5s cubic-bezier(.3,.9,.4,1.1)}
+#am{transform-origin:50% 100%}
+#am svg{display:block;width:100%}
+.walk #am{animation:walk .34s infinite alternate ease-in-out}
+@keyframes walk{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-2%)}}
+.warn #am{animation:twitch .1s infinite alternate}
+@keyframes twitch{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.rage #am{animation:rage .12s 10 alternate}
+@keyframes rage{from{transform:scale(1.01) rotate(-2deg)}to{transform:scale(1.07) rotate(2deg)}}
+.joy #am{animation:joy .28s infinite alternate ease-out}
+@keyframes joy{to{transform:translateY(-4%)}}
+#scene.look{box-shadow:inset 0 0 0 7px var(--red)}
+
+/* הבריסטול */
+#poster{position:absolute;z-index:3;top:92px;bottom:9%;right:max(12px,calc(50% - 330px));width:calc(57% - 12px);max-width:330px;max-height:330px;margin:auto 0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px;border-radius:20px 20px 8px 8px;background:radial-gradient(circle at 50% 58%,#fffbb0,transparent 60%),repeating-conic-gradient(from 4deg at 50% 58%,#f4e62c 0 9deg,#fff05a 9deg 18deg);color:#173f3b;text-align:center;box-shadow:0 5px 0 #b3a512,0 10px 18px rgba(0,0,0,.25);transform:rotate(-1.2deg)}
+#poster p{margin:0;font-family:"Secular One",Rubik,sans-serif;white-space:nowrap}
+#line{font-size:clamp(20px,6.6vw,30px);line-height:1.2}
+#word{align-self:center;font-size:46px;line-height:1.25}
+#word.blank{width:70%;height:1.1em;border-bottom:5px dashed #173f3b;opacity:.5}
+#word span{display:inline-block;white-space:pre}
+#word.write span{animation:write .16s both ease-out}
+@keyframes write{from{opacity:0;transform:translateY(-8px) rotate(-14deg)}}
+#word span.told{color:#c3271f}
+#sticker{position:absolute;z-index:2;display:grid;place-content:center;background:var(--pink);color:#fff;font:400 16px/1.02 "Secular One",Rubik,sans-serif;text-align:center;clip-path:polygon(50% 0,58% 10%,69% 3%,74% 14%,87% 11%,87% 24%,99% 30%,93% 42%,100% 52%,92% 61%,97% 74%,85% 77%,82% 90%,70% 86%,61% 98%,51% 90%,40% 99%,33% 88%,20% 92%,17% 79%,4% 76%,8% 63%,0 53%,7% 42%,1% 30%,13% 25%,12% 12%,26% 14%,31% 3%,42% 10%);transform:rotate(-7deg)}
+#sticker[hidden],#arm[hidden]{display:none}
+#sticker.slap{animation:slap .2s ease-in}
+@keyframes slap{from{transform:rotate(16deg) scale(2.4);opacity:0}}
+#sticker.off{animation:off .5s forwards ease-in}
+@keyframes off{30%{transform:rotate(-24deg) translate(-12px,-12px)}100%{transform:rotate(-150deg) translate(40px,-260px);opacity:0}}
+#arm{position:absolute;z-index:5;height:30px;margin-top:-15px;border-radius:15px;background:var(--sleeve);transform-origin:0 50%;pointer-events:none}
+#arm::after{content:"";position:absolute;right:-16px;top:-3px;width:36px;height:36px;border-radius:50%;background:var(--skin)}
+#arm.grab{animation:grab .28s ease-out}
+@keyframes grab{from{opacity:0;translate:-60px 40px}}
+
+/* הפאנל של כוכבה */
+#reply{position:relative;flex:none;padding:8px 12px 14px;background:#a8193f;color:#fff}
+#reply h2{display:flex;align-items:center;gap:9px;max-width:620px;min-height:34px;margin:0 auto 7px;font:400 clamp(18px,5.2vw,21px)/1.15 "Secular One",Rubik,sans-serif}
+#kface{width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;background:#ffd9e3}
+#kface svg{display:block;width:100%;height:100%}
+#event{margin-inline-start:auto;padding:2px 11px;border-radius:14px;background:#fff;color:var(--ink);font-size:15px;white-space:nowrap}
+#event:empty{display:none}
+#choices{position:relative;display:flex;gap:8px;max-width:620px;height:112px;margin:auto}
+.pick{flex:1;padding:6px 4px;border-radius:12px;background:#fff;color:var(--ink);font:400 clamp(20px,6vw,27px)/1.12 "Secular One",Rubik,sans-serif;overflow-wrap:normal;box-shadow:0 5px 0 #690c26}
+.pick.long{font-size:clamp(16px,4.7vw,23px)}
+.pick:active,.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #690c26}
+.pick:focus-visible,.tile:focus-visible{outline-offset:-5px;outline-color:var(--ink)}
+.pick.said{background:var(--yellow)}
+.tile,.slapper span{flex:1 1 0;display:grid;place-items:center;padding:0 2px;border-radius:10px;background:#fff;color:var(--ink);font:400 clamp(26px,8.4vw,40px)/1 "Secular One",Rubik,sans-serif;box-shadow:0 5px 0 #690c26}
+.tiles{display:flex;gap:4px;width:100%;height:100%}
+.tile.word,.slapper .word{flex:2.4 1 0;font-size:clamp(16px,4.8vw,26px)}
+.tile.same,.slapper .same{background:#d9f3c4}
+.tile.cov,.slapper .cov{background:var(--pink);color:rgba(255,255,255,.55)}
+.slapper{width:100%;height:100%;padding:0;background:none}
+.slapper:focus-visible{border-radius:12px}
+#play.idle #choices>*{pointer-events:none}
+#reply.freeze::after{content:"לא לגעת!";position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:rgba(90,8,30,.72);font:400 34px/1 "Secular One",Rubik,sans-serif;pointer-events:none}
+/* כולם צוחקים (או זורקים) */
+.crowd{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;height:calc(100% + 14px);overflow:hidden}
+.crowd i{flex:none;width:70px;height:84px}
+.crowd i svg{display:block;width:100%;height:100%}
+.crowd .star{width:98px;height:118px}
+.crowd.ha i{animation:ha .16s infinite alternate ease-in-out}
+.crowd.ha i:nth-child(2n){animation-delay:-.08s}
+@keyframes ha{to{transform:translateY(7px)}}
+.crowd div{align-self:center;min-width:0;font:400 clamp(24px,7.4vw,34px)/1.1 "Secular One",Rubik,sans-serif;text-align:center}
+#night{position:absolute;inset:0;z-index:9;background:#0b0d18;opacity:0;pointer-events:none;transition:opacity .18s}
+#night.on{opacity:.95}
+
+/* כרטיסים ודפי חוקים */
+.mini{display:inline-flex;align-items:center;gap:0;padding:8px 14px;border-radius:12px 12px 5px 5px;background:#fff05a;color:#173f3b;font:400 26px/1.1 "Secular One",Rubik,sans-serif;box-shadow:0 4px 0 #b3a512}
+.mini em{margin-inline-start:3px;padding:5px 8px;border-radius:9px;background:var(--pink);color:#fff;font-style:normal;font-size:16px;transform:rotate(-7deg)}
+.mini i{font-style:normal;color:#c3271f}
+#card .art .mini{font-size:30px}
+#card .art.who svg{width:118px}
+.pic.want{flex-direction:column;gap:0;padding-top:14px;background:#cfe6f0}
+.pic.want svg{width:auto;max-width:none;min-height:0;flex:1}
+.pic.want span{flex:none;margin-bottom:8px;padding:5px 18px 7px;border-radius:24px;background:#fff;font:400 22px/1.2 "Secular One",Rubik,sans-serif}
+.pic.words,.pic.cover{flex-direction:column;gap:13px;background:#a8193f;color:#fff}
+.pic.words div{display:flex;gap:8px}
+.pic.words b{padding:8px 12px;border-radius:10px;background:#fff;color:var(--ink);font:400 21px/1.2 "Secular One",Rubik,sans-serif}
+.pic.words b.ok{background:var(--yellow)}
+.pic.cover{background:#14719e}
+.pic.walk{gap:6px;align-items:flex-end;background:#e9e4d8}
+.pic.walk svg{flex:none;max-width:none}
+.pic.walk svg:nth-child(1){width:36px}.pic.walk svg:nth-child(2){width:62px}.pic.walk svg:nth-child(3){width:104px}
+
+/* טלפון קטן */
+@media (orientation:portrait) and (max-height:540px){
+  #choices{height:88px}
+  #reply{padding:6px 10px 11px}
+  #say{min-height:54px;font-size:16px}
+  #poster{top:76px;bottom:5%}
+  .crowd i{width:62px;height:75px}.crowd .star{width:80px;height:96px}
+  #card{gap:10px;padding:12px}
+}
+/* טלפון שוכב */
+@media (orientation:landscape) and (max-height:520px){
+  #play:not([hidden]){display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}
+  #play .hud,#clock{grid-column:1/-1}
+  #play .hud{padding:4px 10px}
+  #clock{height:20px}
+  #say{top:5px;min-height:44px;padding:4px 12px 6px;font-size:15px}
+  #say small{display:inline;margin-inline-end:8px}
+  #say big{font-size:23px}
+  #poster{top:60px;bottom:4%;padding:4px 10px}
+  #line{font-size:18px}
+  #reply{display:flex;flex-direction:column;padding:8px 12px}
+  #choices{flex:1;width:100%;max-height:120px;margin:0 auto}
+  .pick{font-size:21px}.pick.long{font-size:17px}
+  .tile,.slapper span{font-size:27px}
+  #card{gap:8px;padding:10px}
+  #card .art{display:none}
+  .pic.want,.pic.words,.pic.cover{padding:10px}
+}

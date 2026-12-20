@@ -1,10 +1,5 @@
 // הטרף את האמנון: השחקן הוא כוכבה. בוחרים תשובות שמעצבנות את אמנון עד שהוא מתעלף, לפני שנגמר הזמן.
 {
-  PEOPLE.kochava = { skin: '#f4c9a8', dark: '#dda57f', top: '#b01c46', top2: '#861334', hair: '#ecc566',
-    back: '<path d="M36 184c-16-46-8-142 64-142s80 96 64 142c-10 10-26 8-34-2H70c-8 10-24 12-34 2z"/>',
-    front: '<path d="M50 112c-8-44 14-66 46-66 36 0 62 20 54 66-12-10-26-24-34-44-14 20-40 34-66 44z"/>',
-    extra: '<path d="M84 150q8-6 16-2 8-4 16 2-8 12-16 12t-16-12z" fill="#b3224e"/><path d="M76 180q24 18 48 0" fill="none" stroke="#dcae3c" stroke-width="5"/><path d="M126 204h34v17h-34z" fill="#fff"/><path d="M131 212h24" stroke="#8b93a0" stroke-width="4"/>' };
-
   /* ---------- שלבים ---------- */
   // d = [קושי בשלב הראשון של האזור, קושי באחרון]
   const WORLDS = [
@@ -47,10 +42,7 @@
   };
 
   /* ---------- ציורים ---------- */
-  // בבלי סוף כל פעם בא אמנון אחר: כובע ואפודה בצבעים אחרים
-  const LOOKS = [[], ['#8a3b2e', '#6b2a20', '#5d7f8c', '#46636e'], ['#3d5a8a', '#2c4369', '#b5544a', '#8f3d35'], ['#6b4a7e', '#503660', '#7f9a55', '#637a40'], ['#b5832f', '#8d6420', '#7a5c86', '#5e4568']];
-  const PARTS = ['#52685c', '#40534a', '#c09a5e', '#9c7a44'];
-  const dress = svg => (LOOKS[S?.look || 0] || []).reduce((s, c, i) => s.replaceAll(PARTS[i], c), svg);
+  const dress = svg => outfit(svg, S?.look || 0); // בבלי סוף כל פעם בא אמנון אחר
   const near = m => dress(amnon(m)).replace('0 0 200 240', '2 18 196 196'); // מקרוב
   const out = () => dress(amnon('annoyed')).replace(/<circle cx="80" cy="115"[^>]*>\s*<circle cx="120" cy="115"[^>]*>/, '<path d="M72 109l11 11m0-11l-11 11M117 109l11 11m0-11l-11 11" stroke="#2a2320" stroke-width="4" stroke-linecap="round"/>');
   const FLAG = '<svg viewBox="0 0 110 110" aria-hidden="true"><path d="M18 8v102" stroke="#8a5a2c" stroke-width="6"/><path d="M21 10c26-12 48 12 82 0v48c-34 12-56-12-82 0z" fill="#fff" stroke="#cfd6de" stroke-width="2"/><text x="62" y="43" font-size="21" font-family="Secular One,Rubik,sans-serif" text-anchor="middle" fill="#e2342d">הנחה?</text><path d="M6 84c0-8 24-10 26-2v28H6z" fill="#f3bd94"/></svg>';
