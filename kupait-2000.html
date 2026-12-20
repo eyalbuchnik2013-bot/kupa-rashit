@@ -7,21 +7,10 @@
 <meta name="claude:search" content="קופאית 2000 הוא משחק קופה בעברית מנקודת המבט של הקופאי. לקוחות מצוירים מניחים מוצרים על המסוע, וסורקים אותם לפני שנגמר הזמן בלי לסרוק גולגולות. יש מסלול של 50 שלבים בחמישה אזורים ומצב בלי סוף, ומי שמפסיד חוטף פטריות. A first-person supermarket cashier arcade game with stages and an endless mode.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="kupait.css">
 </head>
 <body>
-<div id="map">
-  <header><div>
-    <div id="top"><h1>קופאית 2000</h1><button id="howto">חוקים</button></div>
-    <div id="news" role="status" hidden></div>
-    <div id="modes">
-      <button id="endless"><b>בלי סוף</b><span>עד שמפסידים. מתקשה לאט לאט.</span></button>
-      <button id="openBoard"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M8 8h32v5c8 0 6 14-5 14-3 5-6 6-8 7v4h7v6H14v-6h7v-4c-2-1-5-2-8-7C2 27 0 13 8 13z" fill="#e2342d"/><path d="M30 8h10v5c8 0 6 14-5 14-3 5-6 6-8 7v4h7v6h-8V34c4-6 5-16 4-26z" fill="#ad1f19"/><path d="M14 8h6v14z" fill="#ff9a8f"/></svg><span>טבלת שיאים</span><strong id="record" aria-label="השיא שלך">0</strong></button>
-    </div>
-    <h2>מסלול השלבים<span id="total"></span></h2>
-  </div></header>
-  <div id="road"><div id="track"></div></div>
-</div>
 <div id="play" hidden>
   <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div><span id="countName">לקוחות</span><b id="count">0</b></div><div class="lives">חיים<b id="lives">♥&#xFE0E;</b></div></div>
   <div id="clock"><div id="left"></div><b id="secs"></b></div>
@@ -38,23 +27,9 @@
     <div id="say" aria-live="polite"></div><div id="combo"></div><div id="event" role="status"></div><div id="stamp" hidden></div><div id="flash"></div><div id="dark"></div>
   </div>
 </div>
-<div class="over" id="card" hidden></div>
-<dialog id="rules" aria-label="חוקי המשחק">
-  <div class="bar"><b>חוקי הקופה</b><button id="skip">דלג</button></div>
-  <div id="pages" tabindex="-1"></div>
-  <div id="dots" aria-hidden="true"></div>
-  <div id="rulesNav"><button id="back">הקודם</button><button id="next" class="go">הבא</button></div>
-</dialog>
-<dialog id="board" aria-labelledby="boardTitle">
-  <div class="bar"><b id="boardTitle">שיאי בלי סוף</b><button id="boardClose">סגור</button></div>
-  <div id="boardBody">
-    <p id="boardHead" hidden></p>
-    <table id="boardTable"><thead><tr><th>מקום</th><th>שם</th><th>לקוחות</th><th>נקודות</th></tr></thead><tbody id="boardRows"></tbody></table>
-  </div>
-  <button id="boardGo" class="go">לשחק בלי סוף</button>
-</dialog>
 <script src="shared.js"></script>
 <script src="kupait-art.js"></script>
+<script src="arcade.js"></script>
 <script src="kupait-stages.js"></script>
 <script src="kupait.js"></script>
 </body>
