@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קופה ראשית</title>
+<meta name="claude:search" content="קופה ראשית היא אפליקציה בעברית בהשראת הסדרה, עם ארבע אפליקציות על מסוע של סופר. ריבנג' פור יו היא רשימה פרטית לניהול נקמות: עם מי, מתי, על מה, ורעיונות מה לעשות. קופאית 2000, ג'עג'ע את האמנון והטרף את האמנון הם משחקים, והקופה סופרת את השיאים. מסך צהוב ואדום עם קופה רושמת מצוירת. A Hebrew supermarket hub: a funny revenge to-do list and three arcade games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="revenge.css">
+<style>
+  :root{--bg:#ffcb2e}
+  body{overflow:hidden}
+  #home{height:100%;overflow:auto;display:flex;flex-direction:column}
+  header{position:relative;flex:1 0 clamp(230px,36vh,460px);overflow:hidden;background:var(--yellow)}
+  header>svg{position:absolute;bottom:0;left:50%;height:100%;aspect-ratio:800/420;transform:translateX(-50%);overflow:visible}
+  header>svg:first-child{left:0;width:100%;aspect-ratio:auto;transform:none}
+  h1{position:absolute;top:0;left:50%;transform:translateX(-50%);margin:0;padding:12px 26px 10px;background:var(--red);color:#fff;font:400 clamp(32px,8.6vw,42px)/1.05 "Secular One",Rubik,sans-serif;white-space:nowrap;border-radius:0 0 14px 14px;box-shadow:0 6px 0 #a91f1a}
+  #belts{display:grid;grid-template-columns:minmax(0,1fr);background:#2b303b}
+  .belt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px max(16px,4vw) 18px;background:repeating-linear-gradient(90deg,#3d4452 0 34px,#363c49 34px 38px);border-top:7px solid #aab3c0;border-bottom:7px solid #1a1e26}
+  .game{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:var(--c);color:#fff;text-decoration:none;box-shadow:0 7px 0 rgba(0,0,0,.38);transition:transform .12s}
+  .game:hover{transform:translateY(-4px)}
+  .game:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.38)}
+  .game svg{display:block;width:100%;height:clamp(76px,12.5vh,132px);margin-top:10px}
+  .game strong{padding:6px 8px 8px;text-align:center;font:400 clamp(17px,4.8vw,21px)/1.12 "Secular One",Rubik,sans-serif;flex:1;display:grid;place-items:center}
+  .game span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:5px 10px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  .game span::after{content:"";flex:none;width:34px;height:20px;background:repeating-linear-gradient(90deg,#1d2430 0 2px,transparent 2px 4px,#1d2430 4px 5px,transparent 5px 8px)}
+  footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;text-align:center;font-size:14px}
+  #player{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink)}
+  #player[hidden]{display:none}
+  nav{display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--red);color:#fff}
+  nav a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700}
+  nav b{font:400 20px/1.1 "Secular One",Rubik,sans-serif}
+  iframe{flex:1;width:100%;border:0;display:block}
+  @media(min-width:700px){#belts{grid-template-columns:repeat(2,minmax(0,1fr))}.belt{padding-inline:12px}.belt:first-child{padding-inline-start:max(16px,calc(50vw - 560px))}.belt:last-child{padding-inline-end:max(16px,calc(50vw - 560px))}}
+</style>
+</head>
+<body>
+<div id="home">
+  <header>
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="shelves" opacity=".38"></g></svg>
+    <svg viewBox="0 0 800 420" role="img" aria-label="אמנון עומד ליד הקופה ואומר: זה מהבית!">
+      <g id="who"></g>
+      <g transform="translate(0 16)">
+        <path d="M480 92h150a16 16 0 0 1 16 16v46a16 16 0 0 1-16 16h-88l-30 12 4-12h-36a16 16 0 0 1-16-16v-46a16 16 0 0 1 16-16z" fill="#fff"/>
+        <text x="555" y="142" text-anchor="middle" font-family="Secular One, Rubik, sans-serif" font-size="31" fill="#1d2430">זה מהבית!</text>
+      </g>
+      <g>
+        <path d="M-2000 350h4800v70h-4800z" fill="#dfe4ea"/><path d="M-2000 350h4800v12h-4800z" fill="#f8fafc"/><path d="M-2000 400h4800v20h-4800z" fill="#b4bdc9"/>
+        <path d="M150 352l14-96h196l14 96z" fill="#303846"/><path d="M336 256h24l14 96h-30z" fill="#1d2430"/>
+        <path d="M140 336h244v26H140z" fill="#465063"/><path d="M236 344h52v8h-52z" fill="#1d2430"/>
+        <g id="keys"></g>
+        <path d="M246 214h32v46h-32z" fill="#465063"/>
+        <rect x="146" y="150" width="232" height="76" rx="12" fill="#303846"/><path d="M366 150a12 12 0 0 1 12 12v52a12 12 0 0 1-12 12h-10v-76z" fill="#1d2430"/>
+        <rect x="158" y="162" width="196" height="52" rx="5" fill="#0f2b2e"/>
+        <text x="256" y="180" text-anchor="middle" font-family="Rubik, sans-serif" font-size="14" fill="#8fe6dc">סך הכול נקודות</text>
+        <text id="total" x="256" y="207" text-anchor="middle" font-family="Secular One, Rubik, sans-serif" font-size="27" fill="#c9fff7">0</text>
+      </g>
+      <g id="snack" transform="rotate(8 600 300)">
+        <path d="M566 262l8 6 8-6 8 6 8-6 8 6 8-6 8 6v82l-8 6-8-6-8 6-8-6-8 6-8-6-8 6z" fill="#e2342d"/><circle cx="594" cy="306" r="17" fill="#ffcb2e"/><path d="M584 310q10-16 20-2" stroke="#b5651d" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <h1>קופה ראשית</h1>
+  </header>
+  <main id="belts"></main>
+  <footer>אפליקציית מעריצים לא רשמית, בהשראת הסדרה "קופה ראשית"</footer>
+</div>
+<div id="player" hidden>
+  <nav><a href="#" id="back">חזרה לקופה</a><b id="name"></b></nav>
+  <section id="rev" hidden>
+    <div id="revList">
+      <div class="top"><div><h2 id="revCount">טוען...</h2><p id="revNote"></p></div><div id="revMan"></div></div>
+      <div class="tabs"><button type="button" id="revOpen">פתוחים</button><button type="button" id="revDone">סגורים</button></div>
+      <input id="revFind" type="search" placeholder="חיפוש לפי שם או סיבה" aria-label="חיפוש נקמה" hidden>
+      <div id="bills"></div>
+      <div class="add"><button type="button" class="go" id="revAdd">להוסיף נקמה</button></div>
+    </div>
+    <div id="revOne" hidden>
+      <a id="revBack" href="#revenge">לכל הנקמות</a>
+      <p id="oneGone" hidden>הנקמה הזאת כבר לא ברשימה.</p>
+      <article class="bill" id="oneBill">
+        <h3 id="oneWho"></h3><i class="stamp" id="oneStamp" hidden>נסגר</i>
+        <div id="oneFacts"></div>
+        <h4>מה עושים?</h4>
+        <ul id="oneIdeas"></ul>
+        <form id="ideaForm"><input id="newIdea" type="text" maxlength="200" placeholder="רעיון לנקמה" aria-label="רעיון לנקמה" autocomplete="off"><button class="go">להוסיף</button><button type="button" class="plain" id="ideaHelp">אין לי רעיון, תציע לי</button></form>
+        <div class="acts"><button type="button" class="go" id="oneClose">לסגור חשבון</button><button type="button" class="plain" id="oneEdit">לערוך</button><button type="button" class="plain" id="oneDelete">למחוק</button></div>
+      </article>
+    </div>
+    <dialog id="revForm" aria-labelledby="formTitle"><form>
+      <h2 id="formTitle">נקמה חדשה</h2>
+      <label>עם מי?<input id="fWho" type="text" maxlength="60" required autocomplete="off" placeholder="למשל: אמנון"></label>
+      <label>מתי?<input id="fWhen" type="date"></label>
+      <label>על מה?<textarea id="fWhy" maxlength="400" required placeholder="למשל: אכל לי את החטיף ואמר שהוא מהבית"></textarea></label>
+      <div class="two"><button class="go">לשמור</button><button type="button" class="plain" id="fCancel">לבטל</button></div>
+    </form></dialog>
+    <div id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="toastUndo">להחזיר</button></div>
+  </section>
+</div>
+
+<script src="shared.js"></script>
+<script src="revenge.js"></script>
+<script>
+{
+  const ART = {
+    revenge: `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M30 112h140l-8 12H38z" fill="#7d0d33"/><path d="M36 92h128l-14 24H50z" fill="#d9974f"/><path d="M136 92h28l-14 24h-22z" fill="#b87636"/><path d="M34 92c-6-18 12-26 22-24 0-18 22-26 34-16 8-18 36-16 40 2 16-6 28 6 22 18 14 0 20 12 14 20z" fill="#fff"/><path d="M130 54c16-6 28 6 22 18 14 0 20 12 14 20h-34c8-12 8-26-2-38z" fill="#eadfe4"/><circle cx="98" cy="34" r="13" fill="#e2342d"/><path d="M98 22q4-14 18-16" stroke="#2c5a2f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="94" cy="30" r="4" fill="#ffb0a8"/></svg>`,
+    kupait: `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M66 44l16-28h44l14 28v80H66z" fill="#fff"/><path d="M116 44h24v80h-24z" fill="#d6dde6"/><path d="M82 16h44l14 28h-24l-8-16H76z" fill="#3f8fc9"/><path d="M66 62h74v22H66z" fill="#3f8fc9"/><text x="93" y="80" text-anchor="middle" font-family="Secular One, sans-serif" font-size="19" fill="#fff">חלב</text><path d="M74 96h30v18H74z" fill="#1d2430"/><path d="M78 96v18M84 96v18M91 96v18M97 96v18" stroke="#fff" stroke-width="2.5"/><path d="M14 105h172" stroke="#e2342d" stroke-width="5" stroke-linecap="round"/><path d="M14 105h172" stroke="#ffd6d2" stroke-width="1.5"/></svg>`,
+    jaja: `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M58 50l74-34v92L58 78z" fill="#fff"/><path d="M58 64l74-2v46L58 78z" fill="#d5dfe6"/><ellipse cx="132" cy="62" rx="13" ry="47" fill="#e2342d"/><ellipse cx="134" cy="62" rx="7" ry="32" fill="#8e1712"/><path d="M34 48h28v32H34a8 8 0 0 1-8-8V56a8 8 0 0 1 8-8z" fill="#e2342d"/><path d="M48 80h18l8 34H58z" fill="#1d2430"/><path d="M156 40q12 22 0 44M170 28q20 34 0 68" fill="none" stroke="#ffcb2e" stroke-width="7" stroke-linecap="round"/></svg>`,
+    hatref: amnon('furious').replace('viewBox="0 0 200 240"', 'viewBox="-10 20 220 160"'),
+  };
+  const GAMES = [
+    { id: 'revenge', name: "ריבנג' פור יו", c: '#b3164b' },
+    { id: 'kupait', name: 'קופאית 2000', file: 'kupait-2000.html', c: '#d9600f' },
+    { id: 'jaja', name: "ג'עג'ע את האמנון", file: 'jaja.html', c: '#14719e' },
+    { id: 'hatref', name: 'הטרף את האמנון', file: 'hatref.html', c: '#7a3f8f' },
+  ];
+  // השיא של קופאית 2000 נשמר במשחק עצמו תחת שם אחר
+  const record = {};
+  const readBest = id => { let v = best(id); if (id === 'kupait') try { v = Math.max(v, +localStorage.getItem('kupait2000_high') || 0); } catch {} return Math.max(v, record[id] || 0); };
+  const tag = v => v ? 'שיא ' + fmt(v) : 'חדש על המסוע';
+  const card = g => `<a class="game" href="#${g.id}" style="--c:${g.c}">${ART[g.id]}<strong>${g.name}</strong><span id="tag-${g.id}"></span></a>`;
+  $('belts').innerHTML = [GAMES.slice(0, 2), GAMES.slice(2)].map(b => `<div class="belt">${b.map(card).join('')}</div>`).join('');
+  $('shelves').innerHTML = shelfRow(110, 2) + shelfRow(210, 5) + shelfRow(310, 1);
+  $('who').innerHTML = amnon('smug').replace('<svg ', '<svg x="405" y="150" width="200" height="240" ');
+  $('keys').innerHTML = [0, 1, 2].map(r => [0, 1, 2, 3, 4].map(k => `<rect x="${184 + k * 30 - r * 2}" y="${266 + r * 21}" width="22" height="14" rx="3" fill="${k === 4 ? (r ? '#ffcb2e' : '#e2342d') : '#f4f1e8'}"/>`).join('')).join('');
+
+  const refresh = () => { let sum = 0; for (const g of GAMES) if (g.file) { const v = readBest(g.id); sum += v; $('tag-' + g.id).textContent = tag(v); } $('total').textContent = fmt(sum); };
+  let open = null;
+  const route = () => {
+    const h = location.hash.slice(1), rev = /^revenge(-|$)/.test(h); // revenge-<id> פותח נקמה אחת
+    const g = GAMES.find(g => g.id === (rev ? 'revenge' : h)) || null;
+    if (rev) Revenge.show(h.slice(8));
+    if (g === open) return;
+    open = g;
+    $('player').hidden = !g; $('home').inert = !!g;
+    // מסגרת חדשה לכל משחק, כדי שכפתור "אחורה" יחזור ישר לקופה
+    $('frame')?.remove();
+    $('name').textContent = g ? g.name : '';
+    $('rev').hidden = !rev;
+    if (!g) refresh();
+    if (!g?.file) return;
+    const f = document.createElement('iframe');
+    f.id = 'frame'; f.title = g.name; f.allow = 'autoplay'; f.src = g.file;
+    f.addEventListener('load', () => f.focus());
+    $('player').append(f);
+  };
+  $('belts').addEventListener('click', e => { if (e.target.closest('a')) { audioOn(); snd.scan(); } });
+  $('back').addEventListener('click', e => { e.preventDefault(); location.hash = ''; });
+  addEventListener('hashchange', route);
+  addEventListener('message', e => {
+    if (!$('frame') || e.source !== $('frame').contentWindow) return;
+    const id = e.data?.kupa, v = e.data?.best;
+    if (!GAMES.some(g => g.file && g.id === id) || !Number.isFinite(v)) return;
+    record[id] = Math.max(record[id] || 0, v);
+    if (v > best(id)) try { localStorage.setItem('kupa_' + id, v); } catch {}
+    refresh();
+  });
+  Revenge.start(txt => { $('tag-revenge').textContent = txt; });
+  refresh(); route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+:root{color-scheme:light;--ink:#1d2430;--yellow:#ffcb2e;--red:#e2342d;--cream:#fff6dc;--steel:#dfe4ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 Rubik,system-ui,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:2px}
+#app{position:relative;height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+.hud{display:flex;gap:8px;align-items:stretch;padding:10px 12px;background:var(--ink);color:#fff;z-index:5}
+.hud div{background:#313a4a;border-radius:10px;padding:5px 12px;font-size:13px;line-height:1.2;white-space:nowrap}
+.hud div:first-child{flex:1}
+.hud b{display:block;font:400 21px/1.15 "Secular One",Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.hud div:first-child b{color:var(--yellow)}
+.lives b{color:#ff6a5e;letter-spacing:2px}
+.lives i{font-style:normal;color:#596477}
+.over{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:22px;text-align:center;background:var(--bg);color:#fff;overflow:auto}
+.over[hidden]{display:none}
+.over h1{margin:0;font:400 clamp(38px,11vw,54px)/1.02 "Secular One",Rubik,sans-serif;text-wrap:balance}
+.over p{margin:0;max-width:34ch;font-size:17px}
+.over .art{width:min(190px,44vw);flex:none}
+.over .art svg{display:block;width:100%}
+.over ul{list-style:none;margin:0;padding:14px 18px;max-width:400px;text-align:start;background:#fff;color:var(--ink);border-radius:14px}
+.over li{padding:6px 0}
+.over li+li{border-top:2px dashed #d9d4c4}
+.go{min-height:56px;padding:12px 38px;border-radius:14px;background:var(--yellow);color:var(--ink);font:400 24px/1.2 "Secular One",Rubik,sans-serif;box-shadow:0 6px 0 #b98700}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b98700}
+.num{font:400 58px/1 "Secular One",Rubik,sans-serif;color:var(--yellow);font-variant-numeric:tabular-nums}
+.fly{position:absolute;z-index:9;pointer-events:none;font:400 22px/1 "Secular One",Rubik,sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:fly .9s ease-out forwards;white-space:nowrap}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-9px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.fly{animation-duration:.9s!important}}

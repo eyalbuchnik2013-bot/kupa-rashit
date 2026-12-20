@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>קופאית 2000</title>
+<meta name="claude:search" content="קופאית 2000 הוא משחק ארקייד בעברית בהשראת הקטע מהסדרה 'קופה ראשית'. השחקן הוא קופאי סופר-מהיר שעליו להעביר (לסרוק) מוצרי סופר הנעים על המסוע ולקבל אלפי נקודות על כל מוצר, אבל אסור להעביר דברים שהם לא מהסופר כמו גולגולות ונעליים — סריקה כזו היא 'פסילה' שעולה חיים. יש קומבו שמכפיל ניקוד, שלבים שמאיצים, שלושה חיים וטבלת שיא. משחק סינון/תגובה מהיר בנושא קופה וסופרמרקט.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#ffd36b; --bg2:#ff9d57;
+    --floor1:#f1f3f6; --floor2:#dfe4ea;
+    --belt1:#3a3f4b; --belt2:#2a2e38;
+    --accent:#ff3b4e; --accent2:#ff6b7a;
+    --good:#2ec27e; --gold:#ffcf33;
+    --ink:#1d2430; --panel:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%;}
+  body{
+    font-family:'Rubik',system-ui,Arial,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    min-height:100%; overflow:hidden; user-select:none;
+    touch-action:manipulation;
+  }
+  #app{
+    position:relative; width:100%; max-width:520px; height:100vh; max-height:920px;
+    background:repeating-linear-gradient(45deg,var(--floor1) 0 22px,var(--floor2) 22px 44px);
+    display:flex; flex-direction:column; overflow:hidden;
+    box-shadow:0 0 0 4px rgba(0,0,0,.08), 0 24px 60px rgba(0,0,0,.35);
+  }
+  @media(min-width:540px){ #app{border-radius:22px; height:92vh;} }
+
+  /* ---------- HUD ---------- */
+  #hud{
+    display:flex; align-items:center; gap:8px; padding:10px 12px;
+    background:linear-gradient(180deg,#1d2430,#151a23); color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.25); z-index:5;
+  }
+  .stat{background:rgba(255,255,255,.08); border-radius:12px; padding:5px 10px; line-height:1.05; white-space:nowrap;}
+  .stat .lab{font-size:10px; opacity:.7; letter-spacing:.5px;}
+  .stat .val{font-family:'Secular One'; font-size:18px;}
+  #score{flex:1; min-width:0;}
+  #score .val{color:var(--gold); font-size:23px;}
+  #lives{letter-spacing:2px; font-size:18px; margin-inline-start:auto;}
+  #comboWrap{position:absolute; top:62px; inset-inline:0; text-align:center; pointer-events:none; z-index:6;}
+  #combo{display:inline-block; font-family:'Secular One'; color:#fff;
+    background:var(--accent); padding:3px 14px; border-radius:30px; font-size:16px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25); transform:scale(0); transition:transform .12s;}
+  #combo.show{transform:scale(1);}
+
+  /* ---------- PLAY AREA ---------- */
+  #play{position:relative; flex:1; overflow:hidden;}
+  #belt{
+    position:absolute; inset-inline:0; top:50%; transform:translateY(-50%); height:104px;
+    background:linear-gradient(180deg,#464c59,var(--belt1) 20%,var(--belt2));
+    border-top:4px solid #5a6170; border-bottom:4px solid #11141b;
+    box-shadow:inset 0 10px 20px rgba(0,0,0,.4); overflow:hidden;
+  }
+  #beltStripes{position:absolute; inset:0;
+    background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 4px, transparent 4px 40px);}
+  #items{position:absolute; inset:0; z-index:2;}
+  .item{
+    position:absolute; top:50%; width:64px; height:64px; margin-top:-32px;
+    display:flex; align-items:center; justify-content:center; font-size:40px;
+    background:radial-gradient(circle at 50% 35%,#fff,#eef1f6);
+    border-radius:14px; box-shadow:0 6px 0 rgba(0,0,0,.28), 0 2px 10px rgba(0,0,0,.25);
+    cursor:pointer; will-change:transform; touch-action:manipulation;
+  }
+  .item::after{content:""; position:absolute; bottom:5px; inset-inline:7px; height:8px;
+    background:repeating-linear-gradient(90deg,#1d2430 0 2px, transparent 2px 4px);
+    border-radius:2px; opacity:.55;}
+  .item.bonus{background:radial-gradient(circle at 50% 35%,#fff7d6,#ffd84d);
+    box-shadow:0 0 0 3px var(--gold),0 6px 0 rgba(170,120,0,.4); animation:spark .6s infinite alternate;}
+  @keyframes spark{to{box-shadow:0 0 0 3px #fff,0 0 18px var(--gold),0 6px 0 rgba(170,120,0,.4);}}
+  .item.junk{background:radial-gradient(circle at 50% 35%,#3a2230,#241019);
+    box-shadow:0 0 0 2px #7a2b3d,0 6px 0 rgba(0,0,0,.4);}
+  .item.junk::after{opacity:.25; background:repeating-linear-gradient(90deg,#ff6b7a 0 2px, transparent 2px 4px);}
+  .item.scanned{pointer-events:none;}
+
+  /* scanner */
+  #scanner{position:absolute; top:50%; transform:translate(-50%,-50%);
+    width:78px; height:120px; z-index:3; pointer-events:none;}
+  #scanner .glass{position:absolute; inset:0; border-radius:12px;
+    background:linear-gradient(180deg,rgba(120,220,255,.12),rgba(120,220,255,.04));
+    border:2px dashed rgba(120,220,255,.5);}
+  #laser{position:absolute; top:50%; inset-inline:-8px; height:3px; margin-top:-1px;
+    background:var(--accent); box-shadow:0 0 10px 2px var(--accent); border-radius:3px;}
+  #scanner.flash .glass{background:rgba(120,255,180,.35); border-color:#7cff9f;}
+  #scanner.bad .glass{background:rgba(255,80,100,.4); border-color:#ff5064;}
+
+  /* register / cashier */
+  #register{position:absolute; top:50%; inset-inline-start:0; transform:translateY(-50%);
+    width:90px; text-align:center; z-index:4; pointer-events:none;}
+  #cashier{font-size:58px; filter:drop-shadow(0 6px 4px rgba(0,0,0,.25)); transition:transform .1s;}
+  #cashier.hit{transform:scale(1.18) rotate(-4deg);}
+  #bagWrap{margin-top:-6px; font-size:34px; position:relative;}
+  #bagCount{position:absolute; inset-inline-end:50%; top:-4px; transform:translateX(50%);
+    background:var(--good); color:#fff; font-family:'Secular One'; font-size:13px; padding:1px 7px; border-radius:20px;}
+
+  .float{position:absolute; z-index:7; font-family:'Secular One'; font-size:22px;
+    pointer-events:none; animation:floatUp .8s ease-out forwards; text-shadow:0 2px 0 rgba(0,0,0,.25);}
+  @keyframes floatUp{to{transform:translateY(-54px); opacity:0;}}
+
+  #play.shake{animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}60%{transform:translateX(8px)}80%{transform:translateX(-5px)}}
+  #redflash{position:absolute; inset:0; background:var(--accent); opacity:0; z-index:8; pointer-events:none;}
+  #redflash.on{animation:rf .4s;}
+  @keyframes rf{0%{opacity:.5}100%{opacity:0}}
+
+  #pesila{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    z-index:9; pointer-events:none; opacity:0;}
+  #pesila span{font-family:'Secular One'; font-size:58px; color:#fff; background:var(--accent);
+    padding:6px 30px; border-radius:16px; transform:rotate(-6deg); box-shadow:0 8px 0 rgba(0,0,0,.3);}
+  #pesila.on{animation:pes .7s;}
+  @keyframes pes{0%{opacity:0; transform:scale(.5)}20%{opacity:1; transform:scale(1.1)}70%{opacity:1; transform:scale(1)}100%{opacity:0;}}
+
+  /* ---------- CONTROLS ---------- */
+  #controls{padding:14px 16px calc(16px + env(safe-area-inset-bottom)); background:linear-gradient(0deg,#151a23,#1d2430); z-index:5;}
+  #scanBtn{width:100%; padding:18px; border:none; border-radius:18px; cursor:pointer;
+    font-family:'Secular One'; font-size:26px; color:#fff;
+    background:linear-gradient(180deg,var(--accent2),var(--accent));
+    box-shadow:0 7px 0 #b11f2e, 0 10px 18px rgba(0,0,0,.35); letter-spacing:1px;
+    transition:transform .05s, box-shadow .05s;}
+  #scanBtn:active{transform:translateY(5px); box-shadow:0 2px 0 #b11f2e;}
+  #hint{color:#aab1c0; text-align:center; font-size:12px; margin-top:8px;}
+
+  /* ---------- OVERLAYS ---------- */
+  .overlay{position:absolute; inset:0; z-index:20; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:24px;
+    background:linear-gradient(160deg,rgba(29,36,48,.93),rgba(15,20,28,.97)); color:#fff; overflow:auto;}
+  .overlay.hidden{display:none;}
+  .logo{font-family:'Secular One'; line-height:.9; margin-bottom:6px;}
+  .logo .k{font-size:44px; color:#fff; text-shadow:0 4px 0 var(--accent);}
+  .logo .n{font-size:72px; color:var(--gold); text-shadow:0 5px 0 #b07a00; letter-spacing:2px;}
+  .tag{color:#ffd36b; font-weight:700; margin-bottom:16px; font-size:15px;}
+  .card{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+    border-radius:16px; padding:15px 16px; max-width:360px; font-size:14.5px; line-height:1.65; margin-bottom:18px; text-align:start;}
+  .card .row{display:flex; gap:9px; align-items:flex-start; margin:7px 0;}
+  .card .ic{font-size:20px; flex:none;}
+  .card b{color:#fff;}
+  .ok{color:#8ff0bf;} .no{color:#ff9aa6;}
+  .big{font-family:'Secular One'; font-size:28px; margin:4px 0;}
+  .final .lab{color:#aab1c0; font-size:14px;}
+  .final .num{font-family:'Secular One'; color:var(--gold); font-size:50px; line-height:1;}
+  .newhi{color:var(--good); font-weight:700; margin-top:4px;}
+  .btn{margin-top:10px; padding:15px 40px; border:none; border-radius:16px; cursor:pointer;
+    font-family:'Secular One'; font-size:24px; color:#fff;
+    background:linear-gradient(180deg,#38d07f,#1fa864); box-shadow:0 6px 0 #147a47;}
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 #147a47;}
+  .credit{margin-top:16px; color:#8b92a1; font-size:11px; max-width:320px;}
+  #emojiRow{font-size:28px; letter-spacing:4px; margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="hud">
+    <div class="stat" id="score"><div class="lab">ניקוד</div><div class="val" id="scoreVal">0</div></div>
+    <div class="stat"><div class="lab">שלב</div><div class="val" id="levelVal">1</div></div>
+    <div class="stat" id="lives">❤️❤️❤️</div>
+  </div>
+
+  <div id="comboWrap"><span id="combo"></span></div>
+
+  <div id="play">
+    <div id="belt"><div id="beltStripes"></div></div>
+    <div id="items"></div>
+    <div id="scanner"><div class="glass"></div><div id="laser"></div></div>
+    <div id="register">
+      <div id="cashier">👩‍💼</div>
+      <div id="bagWrap">🛍️<span id="bagCount">0</span></div>
+    </div>
+    <div id="redflash"></div>
+    <div id="pesila"><span>פסילה!</span></div>
+  </div>
+
+  <div id="controls">
+    <button id="scanBtn">סרוק! 🔴</button>
+    <div id="hint">הקש על מוצר ליד הסורק · או לחץ כאן / רווח · גולגולות — לא להעביר!</div>
+  </div>
+
+  <!-- START -->
+  <div class="overlay" id="startScreen">
+    <div id="emojiRow">🥛🍞🍎🧃💀</div>
+    <div class="logo"><div class="k">קופאית</div><div class="n">2000</div></div>
+    <div class="tag">"משחק חדש. ממליצה." 🛒</div>
+    <div class="card">
+      <div class="row"><span class="ic">📦</span><span>מוצרים זזים על המסוע לכיוון הסורק.</span></div>
+      <div class="row"><span class="ic ok">✅</span><span><b class="ok">העבר מוצרי סופר</b> (הקשה / "סרוק" / רווח) — <b>אלפי נקודות</b> על כל מוצר!</span></div>
+      <div class="row"><span class="ic no">💀</span><span><b class="no">אל תעביר מה שלא מהסופר</b> (גולגולות, נעליים...) — זו <b class="no">פסילה</b> ואת מאבדת חיים!</span></div>
+      <div class="row"><span class="ic">🔥</span><span>סריקות רצופות = <b>קומבו</b> שמכפיל ניקוד. יש לך <b>3 חיים</b> ❤️</span></div>
+    </div>
+    <button class="btn" id="startBtn">התחל משמרת! 🛒</button>
+    <div class="credit">בהשראת הקטע "קופאית 2000" מתוך הסדרה "קופה ראשית" · משחק מעריצים לא רשמי</div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="overlay hidden final" id="overScreen">
+    <div class="big" id="overTitle">המשמרת נגמרה! 🫡</div>
+    <div class="lab">ניקוד סופי</div>
+    <div class="num" id="finalScore">0</div>
+    <div id="newHi" class="newhi" style="display:none">🏆 שיא חדש!</div>
+    <div class="card" id="rankCard" style="margin-top:16px; text-align:center"></div>
+    <div class="lab" id="hiLine">שיא: 0</div>
+    <button class="btn" id="againBtn">עוד משמרת 🔁</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){return document.getElementById(id);};
+  var app=$('app'), play=$('play'), belt=$('belt'), itemsEl=$('items'),
+      scanner=$('scanner'), cashier=$('cashier'),
+      scoreVal=$('scoreVal'), levelVal=$('levelVal'),
+      livesEl=$('lives'), comboEl=$('combo'), bagCount=$('bagCount'),
+      redflash=$('redflash'), pesilaEl=$('pesila'), scanBtn=$('scanBtn');
+
+  var GROCERY=['🥛','🍞','🧃','🍎','🥫','🧻','🥚','🍫','🥤','🧀','🍌','🥦','🍗','🧴','🥐','🍉','🧼','☕','🍪','🥟','🫙','🧈','🥬','🍇','🥕','🍅','🧅','🥔'];
+  var JUNK=['💀','💀','💀','💀','👟','🧦','📱','🔧','🩴','🔌','🧢','🧸'];
+  var ITEM_W=64, HALF=32, ZONE=52;
+
+  var HI_KEY='kupait2000_high', high=0;
+  try{ high=parseInt(localStorage.getItem(HI_KEY)||'0',10)||0; }catch(e){}
+
+  function fmt(n){ try{ return n.toLocaleString('he-IL'); }catch(e){ return ''+n; } }
+
+  // audio
+  var AC=null;
+  function initAudio(){ if(AC) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  function blip(freq,dur,type,vol){
+    if(!AC) return; try{
+      var o=AC.createOscillator(), g=AC.createGain();
+      o.type=type||'square'; o.frequency.value=freq; g.gain.value=vol||0.12;
+      o.connect(g); g.connect(AC.destination);
+      var t=AC.currentTime; o.start(t);
+      g.gain.setValueAtTime(g.gain.value,t);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.stop(t+dur);
+    }catch(e){}
+  }
+  function sndScan(){ blip(1180,0.07,'square',0.13); }
+  function sndBonus(){ blip(880,0.08,'square',0.12); setTimeout(function(){blip(1320,0.1,'square',0.12);},70); }
+  function sndFoul(){ blip(160,0.3,'sawtooth',0.2); setTimeout(function(){blip(110,0.35,'sawtooth',0.18);},90); }
+  function sndMissG(){ blip(300,0.12,'square',0.08); }
+  function sndLevel(){ blip(660,0.1,'triangle',0.14); setTimeout(function(){blip(990,0.16,'triangle',0.14);},110); }
+  function sndOver(){ blip(400,0.18,'sawtooth',0.15); setTimeout(function(){blip(300,0.18,'sawtooth',0.15);},150); setTimeout(function(){blip(200,0.32,'sawtooth',0.15);},300); }
+
+  var S=null;
+  function newState(){ return { running:false, over:false, score:0, level:1, lives:3,
+    scans:0, combo:0, bag:0, products:[], spawnT:0, last:0 }; }
+
+  function beltW(){ return belt.clientWidth; }
+  function padCenter(){ return beltW()*0.80; }
+  function levelSpeed(){ return beltW()*(0.115 + 0.028*(S.level-1)); }
+  function spawnInterval(){ return Math.max(1.5 - 0.1*(S.level-1), 0.6); }
+  function junkProb(){ return Math.min(0.22 + 0.02*(S.level-1), 0.42); }
+
+  function setLives(){ var s=''; for(var i=0;i<3;i++) s+= i<S.lives ? '❤️' : '🖤'; livesEl.textContent=s; }
+  function mult(){ return Math.min(8, 1+Math.floor(S.combo/5)); }
+  function showCombo(){
+    if(S.combo>=2){ var m=mult(); comboEl.textContent='קומבו '+S.combo+(m>1?'  ×'+m:''); comboEl.classList.add('show'); }
+    else comboEl.classList.remove('show');
+  }
+  function floatText(x,y,txt,color){
+    var f=document.createElement('div'); f.className='float'; f.textContent=txt; f.style.color=color||'#fff';
+    f.style.left=(x-16)+'px'; f.style.top=(y-10)+'px'; play.appendChild(f);
+    setTimeout(function(){ if(f.parentNode) f.parentNode.removeChild(f); },800);
+  }
+
+  function spawn(){
+    var minX=Infinity;
+    for(var i=0;i<S.products.length;i++) if(S.products[i].x<minX) minX=S.products[i].x;
+    if(S.products.length && minX < 108) return;
+    var isJunk = Math.random()<junkProb();
+    var bonus = !isJunk && Math.random()<0.09;
+    var em = isJunk ? JUNK[(Math.random()*JUNK.length)|0] : GROCERY[(Math.random()*GROCERY.length)|0];
+    var el=document.createElement('div');
+    el.className='item'+(isJunk?' junk':'')+(bonus?' bonus':'');
+    el.textContent=em;
+    var p={ el:el, x:-ITEM_W, scanned:false, junk:isJunk, bonus:bonus };
+    el.style.left=p.x+'px';
+    el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); tryScan(p); }, {passive:false});
+    itemsEl.appendChild(el);
+    S.products.push(p);
+  }
+
+  function callout(c){
+    if(c>=30) return 'קופאית 2000!!!';
+    if(c>=20) return 'בלתי עצירה!';
+    if(c>=10) return 'אלופה! 🔥';
+    return 'מהיר!';
+  }
+
+  function tryScan(p){
+    if(!S.running || S.over || p.scanned) return;
+    if(p.junk){ foul(p); return; }
+    p.scanned=true; p.el.classList.add('scanned');
+    S.combo++; S.scans++;
+    var m=mult(), pts=Math.round(1000*m*(p.bonus?5:1));
+    S.score+=pts; scoreVal.textContent=fmt(S.score);
+    scanner.classList.add('flash'); setTimeout(function(){scanner.classList.remove('flash');},110);
+    cashier.classList.add('hit'); setTimeout(function(){cashier.classList.remove('hit');},110);
+    cashier.textContent = S.combo>=12 ? '🤩' : (S.combo>=5 ? '😎' : '😃');
+    if(p.bonus) sndBonus(); else sndScan();
+    floatText(p.x+HALF, belt.offsetTop+18, '+'+fmt(pts), p.bonus?'#ffcf33':'#8ff0bf');
+    if(S.combo===5||S.combo===10||S.combo===20||S.combo===30)
+      floatText(padCenter()-30, belt.offsetTop-8, callout(S.combo), '#ff6b7a');
+    var el=p.el;
+    el.style.transition='transform .22s ease-in, opacity .22s';
+    el.style.transform='translate(80px,-70px) scale(.3)'; el.style.opacity='0';
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },240);
+    S.bag++; bagCount.textContent=S.bag;
+    showCombo();
+    var nl=Math.floor(S.scans/10)+1;
+    if(nl>S.level){ S.level=nl; levelVal.textContent=S.level; sndLevel();
+      floatText(beltW()/2-30, belt.offsetTop+40, 'שלב '+S.level+'! 🚀', '#ffd36b'); }
+  }
+
+  function foul(p){
+    p.scanned=true; p.el.classList.add('scanned');
+    S.combo=0; S.lives--; setLives(); showCombo();
+    cashier.textContent='😵';
+    sndFoul();
+    scanner.classList.add('bad'); setTimeout(function(){scanner.classList.remove('bad');},160);
+    play.classList.remove('shake'); void play.offsetWidth; play.classList.add('shake');
+    redflash.classList.remove('on'); void redflash.offsetWidth; redflash.classList.add('on');
+    pesilaEl.classList.remove('on'); void pesilaEl.offsetWidth; pesilaEl.classList.add('on');
+    var el=p.el;
+    el.style.transition='transform .2s, opacity .2s';
+    el.style.transform='scale(1.3) rotate(10deg)'; el.style.opacity='0';
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },210);
+    if(S.lives<=0) endGame();
+  }
+
+  function scanZone(){
+    if(!S.running||S.over) return;
+    var pc=padCenter(), best=null, bd=1e9;
+    for(var i=0;i<S.products.length;i++){
+      var p=S.products[i]; if(p.scanned) continue;
+      var d=Math.abs((p.x+HALF)-pc);
+      if(d<=ZONE+HALF && d<bd){ bd=d; best=p; }
+    }
+    if(best) tryScan(best); else blip(220,0.05,'square',0.06);
+  }
+
+  function missGrocery(p){
+    S.combo=0; showCombo();
+    cashier.textContent='😟'; setTimeout(function(){ if(S.running&&!S.over&&cashier.textContent==='😟') cashier.textContent='🙂'; },400);
+    sndMissG();
+    floatText(beltW()*0.86, belt.offsetTop+10, 'פספסת', '#cfd6e4');
+    if(p.el.parentNode) p.el.parentNode.removeChild(p.el);
+  }
+  function avoidedJunk(p){
+    floatText(beltW()*0.86, belt.offsetTop-6, '✓', '#8ff0bf');
+    if(p.el.parentNode) p.el.parentNode.removeChild(p.el);
+  }
+
+  function loop(ts){
+    if(!S.running) return;
+    if(!S.last) S.last=ts;
+    var dt=Math.min((ts-S.last)/1000,0.05); S.last=ts;
+    var speed=levelSpeed(), w=beltW();
+    for(var i=S.products.length-1;i>=0;i--){
+      var p=S.products[i];
+      if(p.scanned){ if(!p.el.parentNode) S.products.splice(i,1); continue; }
+      p.x += speed*dt; p.el.style.left=p.x+'px';
+      if(p.x > w+12){ S.products.splice(i,1); if(p.junk) avoidedJunk(p); else missGrocery(p); }
+    }
+    S.spawnT -= dt;
+    if(S.spawnT<=0){ spawn(); S.spawnT=spawnInterval(); }
+    requestAnimationFrame(loop);
+  }
+
+  function positionScanner(){ scanner.style.left=padCenter()+'px'; scanner.style.insetInlineStart='auto'; }
+
+  function startGame(){
+    initAudio(); if(AC && AC.state==='suspended'){ try{AC.resume();}catch(e){} }
+    itemsEl.innerHTML='';
+    S=newState(); S.running=true;
+    scoreVal.textContent='0'; levelVal.textContent='1'; bagCount.textContent='0';
+    setLives(); showCombo(); cashier.textContent='🙂';
+    positionScanner();
+    $('startScreen').classList.add('hidden'); $('overScreen').classList.add('hidden');
+    S.spawnT=0.4; S.last=0;
+    requestAnimationFrame(loop);
+  }
+
+  function rankText(sc){
+    if(sc>=120000) return '🏆 אגדת הקופה! פנסיונרים מספרים עליך סיפורים.';
+    if(sc>=60000)  return '⭐ קופאית 2000 אמיתית — אף אחד לא מתקרב!';
+    if(sc>=30000)  return '💪 מקצוענית. המסוע זז כמו טיל.';
+    if(sc>=12000)  return '🙂 לא רע בכלל! עוד קצת אימון ואת שם.';
+    return '🐣 מתחילה. גם כוכבה התחילה ככה — נסי שוב!';
+  }
+
+  function endGame(){
+    S.running=false; S.over=true; sndOver();
+    var sc=S.score; $('finalScore').textContent=fmt(sc);
+    var isHi=false;
+    if(sc>high){ high=sc; isHi=true; try{ localStorage.setItem(HI_KEY,String(high)); }catch(e){} }
+    try{ if(parent!==window) parent.postMessage({kupa:'kupait',best:high},'*'); }catch(e){}
+    $('newHi').style.display=isHi?'block':'none';
+    $('rankCard').textContent=rankText(sc);
+    $('hiLine').textContent='שיא: '+fmt(high);
+    comboEl.classList.remove('show');
+    setTimeout(function(){ $('overScreen').classList.remove('hidden'); },550);
+  }
+
+  scanBtn.addEventListener('pointerdown', function(e){ e.preventDefault(); scanZone(); }, {passive:false});
+  document.addEventListener('keydown', function(e){ if(e.code==='Space'){ e.preventDefault(); if(S&&S.running) scanZone(); } });
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', function(){ if(S) positionScanner(); });
+  positionScanner();
+})();
+</script>
+</body>
+</html>

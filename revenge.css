@@ -1,0 +1,55 @@
+#rev{position:relative;flex:1;min-height:0;overflow:auto;background:#ff9db5;color:var(--ink);user-select:text;-webkit-user-select:text}
+#rev[hidden],#rev [hidden]{display:none}
+#rev input,#rev textarea{width:100%;min-height:48px;padding:10px 14px;border:2px solid #7d0d33;border-radius:10px;background:#fff;color:var(--ink);font:inherit;user-select:text;-webkit-user-select:text}
+#rev :is(input,textarea,button,a):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#revList,#revOne{max-width:900px;min-height:100%;margin:auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:16px 18px 0;background:#b3164b;color:#fff;box-shadow:0 0 0 100vmax #b3164b;clip-path:inset(0 -100vmax)}
+.top>div:first-child{flex:1;align-self:center;padding-bottom:14px}
+.top h2{margin:0;font:400 clamp(30px,8.4vw,44px)/1.05 "Secular One",Rubik,sans-serif;text-wrap:balance}
+.top p{margin:6px 0 0;font-size:15px;line-height:1.35}
+#revMan{flex:none;width:clamp(104px,28vw,150px)}
+#revMan svg{display:block;width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 0}
+.tabs button{min-height:46px;border-radius:10px;background:#ffd0dc;font-weight:700}
+.tabs button[aria-pressed=true]{background:#7d0d33;color:#fff}
+#revFind{margin:12px 18px 0;width:auto!important}
+#bills{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-content:start;gap:26px 18px;padding:18px 18px 34px}
+.bill{position:relative;display:block;padding:16px 18px 12px;background:#fff;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.bill::after{content:"";position:absolute;top:calc(100% - 1px);left:0;right:0;height:9px;background:conic-gradient(from -45deg at 50% 100%,#fff 90deg,#0000 0) 0 0/18px 9px}
+a.bill:hover h3{text-decoration:underline}
+.bill h3{margin:0 0 8px;font:400 25px/1.15 "Secular One",Rubik,sans-serif;color:#b3164b}
+.bill dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;padding:10px 0;border-block:2px dashed #cfc9bb}
+.bill dt{font-weight:700}
+.bill dd{margin:0;white-space:pre-line}
+.bill>p{margin:10px 0 0;font-weight:700}
+.stamp{position:absolute;top:14px;left:14px;padding:3px 12px;border:4px solid var(--red);border-radius:8px;color:var(--red);font:400 22px/1.15 "Secular One",Rubik,sans-serif;transform:rotate(-9deg);background:#fff}
+.none{margin:0;grid-column:1/-1;font-size:18px}
+#bills .none{padding:26px 10px;text-align:center}
+.add{position:sticky;bottom:0;display:grid;padding:12px 18px calc(18px + env(safe-area-inset-bottom,0px));background:#ff9db5}
+#revBack{align-self:flex-start;display:flex;align-items:center;min-height:46px;margin:14px 18px;padding:0 18px;border-radius:10px;background:#7d0d33;color:#fff;font-weight:700;text-decoration:none}
+#oneBill{margin:0 18px 40px;padding:20px 20px 18px}
+#oneBill h3{font-size:clamp(30px,8vw,40px);padding-inline-end:90px}
+#oneBill h4,#oneGone{margin:18px 0 6px;font:400 23px/1.2 "Secular One",Rubik,sans-serif}
+#oneGone{margin-inline:18px}
+#oneIdeas{list-style:none;margin:0;padding:0}
+#oneIdeas li{display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 0;border-bottom:1px solid #e4dfd2}
+#oneIdeas label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px;font-size:18px;line-height:1.35;cursor:pointer}
+#oneIdeas input{flex:none;width:24px;min-height:24px;height:24px;margin:0;accent-color:#b3164b}
+#oneIdeas input:checked+span{text-decoration:line-through;color:#6a6f7a}
+.plain{min-height:44px;padding:8px 14px;border-radius:10px;background:#f3ece0;font-weight:700}
+#oneIdeas button{min-height:44px;padding:0 10px;background:none;color:#a3123f;font-size:14px;text-decoration:underline}
+#ideaForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
+#ideaForm .go{min-height:48px;padding:6px 18px;font-size:19px;box-shadow:0 4px 0 #b98700}
+#ideaHelp{grid-column:1/-1;justify-self:start}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:2px dashed #cfc9bb}
+.acts .go{flex:1 1 100%;background:#b3164b;color:#fff;box-shadow:0 5px 0 #6a0a2b}
+.acts .plain{flex:1}
+#revForm{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;border:0;border-radius:16px;background:#fff;color:var(--ink);overflow:auto}
+#revForm::backdrop{background:rgba(60,5,24,.72)}
+#revForm form{display:grid;gap:14px}
+#revForm h2{margin:0;font:400 30px/1.1 "Secular One",Rubik,sans-serif;color:#b3164b}
+#revForm label{display:grid;gap:5px;font-weight:700}
+#revForm textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#toast{position:fixed;z-index:30;bottom:96px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:12px;background:var(--ink);color:#fff}
+#toast button{min-height:44px;padding:0 12px;border-radius:8px;background:var(--yellow);color:var(--ink);font-weight:700}

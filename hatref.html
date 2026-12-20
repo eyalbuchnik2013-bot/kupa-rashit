@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הטרף את האמנון</title>
+<meta name="claude:search" content="הטרף את האמנון הוא משחק מהירות בעברית: אמנון קופץ מבין מדפי הסופר ומדביקים עליו מדבקת מחיר מלא עד שהוא משתגע, בלי לפגוע בסבתא ובעובד הסופר. A whack-a-mole style supermarket game.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  :root{--bg:#7a3f8f}
+  #meter{display:flex;align-items:center;gap:12px;padding:0 14px 10px;background:var(--ink);color:#fff;font-weight:700}
+  #track{flex:1;height:22px;border-radius:11px;background:#313a4a;overflow:hidden}
+  #bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:100% 50%}
+  #grid{position:relative;flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));background:#f4f1e8;padding:8px;gap:8px}
+  .slot{position:relative;overflow:hidden;padding:0;border-radius:8px;background:#4b2459;touch-action:none}
+  .pop{position:absolute;left:0;right:0;bottom:14%;height:82%;transform:translateY(115%);transition:transform .13s ease-out;pointer-events:none}
+  .up .pop{transform:none}
+  .pop svg{display:block;width:100%;height:100%}
+  .coupon .pop::before{content:"קופון";position:absolute;z-index:2;bottom:20%;left:4%;padding:3px 9px;border-radius:6px;background:var(--yellow);font:400 16px/1.2 "Secular One",Rubik,sans-serif;transform:rotate(-10deg);border:2px dashed var(--ink)}
+  .goods{position:absolute;inset:auto 0 0;height:24%;pointer-events:none}
+  .goods svg{display:block;width:100%;height:100%}
+  .stick{position:absolute;z-index:3;top:34%;left:50%;width:max-content;max-width:96%;padding:5px 10px;border-radius:8px;background:var(--red);color:#fff;border:3px solid #fff;font:400 clamp(15px,4.4vw,20px)/1.1 "Secular One",Rubik,sans-serif;transform:translateX(-50%) rotate(-9deg);pointer-events:none}
+  .oops .stick{background:var(--ink)}
+  #boom{position:absolute;inset:0;z-index:10;display:grid;place-content:center;justify-items:center;gap:6px;background:var(--red);color:#fff;text-align:center;font:400 clamp(34px,10vw,50px)/1.05 "Secular One",Rubik,sans-serif}
+  #boom[hidden]{display:none}
+  #boom div{width:min(230px,50vw);animation:crazy .16s infinite alternate}
+  @keyframes crazy{from{transform:rotate(-9deg) scale(1)}to{transform:rotate(9deg) scale(1.1)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud"><div>ניקוד<b id="score">0</b></div><div>שלב<b id="level">1</b></div><div>זמן<b id="time">40</b></div><div class="lives">פסילות<b id="lives"></b></div></div>
+  <div id="meter">עצבים<div id="track"><div id="bar"></div></div></div>
+  <div id="grid"></div>
+  <div id="boom" hidden><div id="boomArt"></div>אמנון השתגע!</div>
+  <div class="over" id="start"><div class="art" id="art1"></div><h1>הטרף את האמנון</h1>
+    <ul><li>אמנון קופץ מהמדף? לחיצה מדביקה עליו "מחיר מלא!" ומעלה לו את העצבים.</li><li>אמנון עם קופון שווה פי שלושה.</li><li>לא לגעת בסבתא ובעובד הסופר. זו פסילה.</li><li>מד העצבים מלא? אמנון משתגע, ומקבלים עוד 12 שניות.</li></ul>
+    <button class="go" id="go">יאללה להטריף</button></div>
+  <div class="over" id="end" hidden><div class="art" id="art2"></div><p id="verdict"></p><div class="num" id="final">0</div><p id="rec"></p><button class="go" id="again">עוד פעם</button></div>
+</div>
+<script src="shared.js"></script>
+<script>
+{
+  const STICK = ['מחיר מלא!', 'אין מבצע!', 'נגמר המלאי!', 'קופה סגורה!', 'בלי החזר!'];
+  const goods = i => { const c = ['#e2342d', '#ffcb2e', '#3f8fc9', '#ee7f31', '#4ca352', '#f4f1e8']; let x = 0, h = ''; for (let k = i; x < 200; k++) { const w = 26 + (k * 13) % 18, t = (k * 7) % 14; h += `<path d="M${x} ${t}h${w}v60h-${w}z" fill="${c[k % 6]}"/><path d="M${x + 4} ${t + 14}h${w - 8}v14h-${w - 8}z" fill="#fff" opacity=".8"/>`; x += w + 2; } return `<svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`; };
+  $('grid').innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="slot" id="slot${i}" aria-label="מדף ${i + 1}"><div class="pop"></div><div class="goods">${goods(i + 1)}</div></button>`).join('');
+  const slots = [...document.querySelectorAll('.slot')].map(el => ({ el, pop: el.querySelector('.pop'), kind: null, t: 0, hit: false }));
+  let s = null;
+
+  function show(o) {
+    const r = Math.random();
+    o.kind = r < .66 ? 'amnon' : r < .77 ? 'coupon' : r < .89 ? 'savta' : 'worker';
+    o.hit = false; o.t = Math.max(.72, 1.55 - .09 * s.level) * (o.kind === 'coupon' ? .85 : 1);
+    o.pop.innerHTML = o.kind === 'savta' || o.kind === 'worker' ? person(o.kind, 'happy') : amnon('smug');
+    o.el.className = 'slot up ' + o.kind;
+  }
+  function hide(o) {
+    if (!o.hit && (o.kind === 'amnon' || o.kind === 'coupon')) { s.combo = 0; s.bar = Math.max(0, s.bar - 5); }
+    o.kind = null; o.t = .25; o.el.className = 'slot'; o.el.querySelector('.stick')?.remove();
+  }
+  function tap(o) {
+    if (!s || s.done || s.pause > 0 || !o.kind || o.hit) return;
+    o.hit = true; o.t = .5;
+    const st = document.createElement('div'); st.className = 'stick';
+    if (o.kind === 'savta' || o.kind === 'worker') {
+      st.textContent = 'אופס!'; o.el.classList.add('oops'); o.pop.innerHTML = person(o.kind, 'annoyed');
+      s.lives--; s.combo = 0; $('lives').innerHTML = hearts(s.lives); snd.bad();
+      const g = $('grid'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+    } else {
+      const gold = o.kind === 'coupon';
+      s.combo++; s.hits++; s.bar += gold ? 22 : 12;
+      const pts = 1000 * Math.min(5, 1 + Math.floor(s.combo / 4)) * (gold ? 3 : 1);
+      s.score += pts; st.textContent = gold ? 'פג תוקף!' : pick(STICK); o.pop.innerHTML = amnon('furious');
+      tone(500 + Math.min(s.combo, 20) * 40, .09, 'square', .1);
+      const f = document.createElement('div'); f.className = 'fly'; f.textContent = '\u200E+' + fmt(pts); f.style.left = o.el.offsetLeft + 8 + 'px'; f.style.top = o.el.offsetTop + 34 + 'px'; $('grid').append(f); setTimeout(() => f.remove(), 900);
+    }
+    o.el.append(st);
+    if (s.bar >= 100) crazy();
+    if (s.lives <= 0) finish('lives');
+  }
+  function crazy() {
+    s.level++; s.bar = 0; s.time = Math.min(60, s.time + 12); s.score += 10000; s.pause = 1.4;
+    $('level').textContent = s.level; $('boom').hidden = false; snd.level();
+  }
+  function tick(dt) {
+    if (s.pause > 0) { if ((s.pause -= dt) <= 0) { $('boom').hidden = true; slots.forEach(o => { o.hit = true; hide(o); }); } return paint(); }
+    s.time -= dt; s.bar = Math.max(0, s.bar - (2.5 + .6 * s.level) * dt);
+    for (const o of slots) { o.t -= dt; if (o.kind && o.t <= 0) hide(o); }
+    if ((s.next -= dt) <= 0) {
+      s.next = Math.max(.4, 1 - .07 * s.level) * rand(.8, 1.2);
+      const free = slots.filter(o => !o.kind && o.t <= 0); if (free.length) show(pick(free));
+    }
+    paint();
+    if (s.time <= 0) finish('time');
+  }
+  const paint = () => { $('score').textContent = fmt(s.score); $('time').textContent = Math.max(0, Math.ceil(s.time)); $('bar').style.transform = `scaleX(${Math.min(1, s.bar / 100)})`; };
+  function finish(why) {
+    if (s.done) return;
+    s.done = true; snd.over(); paint();
+    const n = saveBest('hatref', s.score);
+    $('final').textContent = fmt(s.score);
+    $('rec').textContent = n ? 'שיא חדש!' : 'השיא: ' + fmt(best('hatref'));
+    $('verdict').textContent = (why === 'lives' ? 'שלוש פסילות. סבתא מתלוננת עליך למנהל. ' : 'נגמר הזמן. ') + (s.level >= 5 ? 'אמנון שילם מחיר מלא ואמר תודה.' : s.level >= 2 ? 'אמנון השתגע ' + (s.level === 2 ? 'פעם אחת.' : s.level - 1 + ' פעמים.') : 'אמנון יצא רגוע. עם הנחה.');
+    $('boom').hidden = true; $('end').hidden = false;
+  }
+  function begin() {
+    audioOn(); $('start').hidden = $('end').hidden = $('boom').hidden = true;
+    s = { score: 0, level: 1, lives: 3, time: 40, bar: 0, combo: 0, hits: 0, next: .5, pause: 0, done: false };
+    slots.forEach(o => { o.hit = true; hide(o); o.t = 0; });
+    $('level').textContent = 1; $('lives').innerHTML = hearts(3);
+    const me = s; let last = performance.now();
+    const loop = now => { if (me !== s || s.done) return; tick(Math.min(.05, Math.max(0, (now - last) / 1000))); last = now; requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+  slots.forEach(o => { o.el.addEventListener('pointerdown', e => { e.preventDefault(); tap(o); }); o.el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(o); } }); });
+  $('boomArt').innerHTML = amnon('furious'); $('art1').innerHTML = amnon('smug'); $('art2').innerHTML = amnon('furious'); $('lives').innerHTML = hearts(3);
+  $('go').addEventListener('click', begin); $('again').addEventListener('click', begin);
+}
+</script>
+</body>
+</html>
