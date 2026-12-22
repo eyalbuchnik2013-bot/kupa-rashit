@@ -51,7 +51,7 @@ const Club = (() => {
       return { name, face: Object.hasOwn(FACES, b[2]) ? b[2] : 'guy', data: b[3].map(([s, best, end, count]) => { if (!/^[0-3]{0,50}$/.test(s)) throw 0; return { stars: Array.from({ length: STAGES }, (_, i) => +(s[i] || 0)), best: int(best), end: int(end), count: int(count) }; }) };
     } catch { return null; }
   }
-  const canLink = /^https?:$/.test(location.protocol) && !window.claude; // בעמוד הפרטי אין כתובת לשלוח, אז נותנים רק קוד
+  const canLink = /^https?:$/.test(location.protocol) && !window.claude && !window.kupaApp; // בעמוד הפרטי ובאפליקציה לטלפון אין כתובת לשלוח, אז נותנים רק קוד
 
   /* ---------- מסכים ---------- */
   let box, body, me = Players.now, back = null;
