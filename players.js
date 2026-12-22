@@ -174,5 +174,5 @@ const Club = (() => {
     strip();
     if (!arrive() && me.guest && !Players.list().length && !location.hash && !device.get('kupa_later')) form(); // בפעם הראשונה ההרשמה נפתחת לבד
   }
-  return { start, strip };
+  return { start, strip, view, move, guest: me.guest, played: () => played(load(me)) };
 })();
