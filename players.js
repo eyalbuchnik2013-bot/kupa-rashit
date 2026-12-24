@@ -2,7 +2,7 @@
 const Club = (() => {
   const FACES = { amnon: 'אמנון', kochava: 'כוכבה', teen: "הקפוצ'ון", girl: 'האוזניות', guy: 'הממהר', lady: 'הגברת', worker: 'הסדרן', chef: 'השף', savta: 'סבתא', boss: 'המנהל' };
   // id = השם שבו המשחק שומר שלבים, rec = השם של השיא
-  const GAMES = [{ id: 'kupait', rec: 'kupait', name: 'קופאית 2000' }, { id: 'sign', rec: 'jaja2', name: "ג'עג'ע את האמנון" }, { id: 'amnon', rec: 'hatref2', name: 'הטרף את האמנון' }];
+  const GAMES = [{ id: 'kupait', rec: 'kupait', name: 'קופאית 2000' }, { id: 'sign', rec: 'jaja2', name: "ג'עג'ע את האמנון" }, { id: 'amnon', rec: 'hatref2', name: 'הטרף את האמנון' }, { id: 'tokef', rec: 'tokef', name: 'פג תוקף!' }];
   const STAGES = 50, MAX = GAMES.length * STAGES * 3;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   // האורח: שקית נייר של סופר על הראש
@@ -47,7 +47,8 @@ const Club = (() => {
     try {
       const code = (String(text).match(/card=([\w-]+)/) || String(text).trim().match(/^([\w-]+)$/))[1];
       const b = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-      const name = String(b[1]).trim().slice(0, 12); if (b[0] !== 1 || !name || b[3].length !== GAMES.length) return null;
+      const name = String(b[1]).trim().slice(0, 12); if (b[0] !== 1 || !name || b[3].length < 3 || b[3].length > GAMES.length) return null;
+      while (b[3].length < GAMES.length) b[3].push(['', 0, 0, 0]); // קוד מלפני שנוסף משחק
       return { name, face: Object.hasOwn(FACES, b[2]) ? b[2] : 'guy', data: b[3].map(([s, best, end, count]) => { if (!/^[0-3]{0,50}$/.test(s)) throw 0; return { stars: Array.from({ length: STAGES }, (_, i) => +(s[i] || 0)), best: int(best), end: int(end), count: int(count) }; }) };
     } catch { return null; }
   }

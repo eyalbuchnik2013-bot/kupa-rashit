@@ -4,7 +4,7 @@
 #club i{width:50px;height:50px}
 #club i svg,.mcard i svg,.faces i svg,.who i svg{display:block;width:100%;height:120%}
 #club span{flex:1}
-#club b{display:block;font:400 20px/1.2 "Secular One",Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#club b{display:block;font:400 20px/1.2 "Secular One",Rubik,sans-serif;overflow-wrap:anywhere}
 #club small{display:block;font-size:14px;line-height:1.3}
 #club em{flex:none;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-style:normal;font-weight:700}
 #club:hover em{background:#c4251f}

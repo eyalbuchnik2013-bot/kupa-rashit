@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פג תוקף!</title>
+<meta name="claude:search" content="פג תוקף! הוא משחק בעברית: על המדף עומדים מוצרים עם תאריכים, וצריך לזרוק את מה שפג תוקפו לפני שהלקוח קונה אותו. יש מסלול של 50 שלבים ומצב בלי סוף. A Hebrew supermarket game about spotting expired dates, with stages and an endless mode.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css?v=9fb78dc7">
+<link rel="stylesheet" href="arcade.css?v=9fb78dc7">
+<link rel="stylesheet" href="tokef.css?v=9fb78dc7">
+</head>
+<body>
+<div id="play" hidden>
+  <div class="hud"><button id="quit">למסלול</button><div class="pts">ניקוד<b id="score">0</b></div><div><span id="countName">מדף</span><b id="count">0</b></div><div class="lives">חיים<b id="lives">♥&#xFE0E;</b></div></div>
+  <div id="clock"><div id="left"></div><b id="secs"></b></div>
+  <div id="scene">
+    <div id="top3"><div id="today" class="leaf" role="img"></div><p id="say" aria-live="polite"></p><div id="am"></div></div>
+    <div id="rack"><div id="boards" aria-hidden="true"></div><div id="goods"></div></div>
+  </div>
+  <div id="reply"><h2><span id="kface"></span><span id="ask"></span><span id="event" role="status"></span></h2></div>
+  <div id="dark"></div>
+</div>
+<script src="shared.js?v=9fb78dc7"></script>
+<script src="kupait-art.js?v=9fb78dc7"></script>
+<script src="arcade.js?v=9fb78dc7"></script>
+<script src="tokef.js?v=9fb78dc7"></script>
+</body>
+</html>

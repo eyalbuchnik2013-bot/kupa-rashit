@@ -38,7 +38,7 @@ const Players = (() => {
     remove(p) { // מוחק רק את מה ששייך לשחקן הזה
       const others = read().filter(x => x.id !== p.id);
       wipe(p.pre);
-      for (const g of ['kupait', 'sign', 'amnon']) try { const t = JSON.parse(device.get(g + '_table')); if (Array.isArray(t)) device.set(g + '_table', JSON.stringify(t.filter(r => r?.n !== p.name))); } catch {}
+      for (const g of ['kupait', 'sign', 'amnon', 'tokef']) try { const t = JSON.parse(device.get(g + '_table')); if (Array.isArray(t)) device.set(g + '_table', JSON.stringify(t.filter(r => r?.n !== p.name))); } catch {}
       write(others); if (!others.length) shift('guest_', ''); // אין יותר כרטיסים, אז האורח חוזר לקידומת הריקה
       this.choose(others[0] || guest());
     },

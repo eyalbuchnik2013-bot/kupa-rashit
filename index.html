@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#e2342d">
-<meta name="claude:search" content="קופה ראשית היא אפליקציה בעברית בהשראת הסדרה, עם ארבע אפליקציות על מסוע של סופר. ריבנג' פור יו היא רשימה פרטית לניהול נקמות: עם מי, מתי, על מה, ורעיונות מה לעשות. קופאית 2000, ג'עג'ע את האמנון והטרף את האמנון הם משחקים, והקופה סופרת את השיאים. מסך צהוב ואדום עם קופה רושמת מצוירת. A Hebrew supermarket hub: a funny revenge to-do list and three arcade games.">
+<meta name="claude:search" content="קופה ראשית היא אפליקציה בעברית בהשראת הסדרה, עם חמש אפליקציות על מסוע של סופר. ריבנג' פור יו היא רשימה פרטית לניהול נקמות: עם מי, מתי, על מה, ורעיונות מה לעשות. קופאית 2000, ג'עג'ע את האמנון, הטרף את האמנון ופג תוקף! הם משחקים, והקופה סופרת את השיאים. מסך צהוב ואדום עם קופה רושמת מצוירת. A Hebrew supermarket hub: a funny revenge to-do list and three arcade games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=42e16cae">
-<link rel="stylesheet" href="revenge.css?v=42e16cae">
-<link rel="stylesheet" href="players.css?v=42e16cae">
+<link rel="stylesheet" href="shared.css?v=9fb78dc7">
+<link rel="stylesheet" href="revenge.css?v=9fb78dc7">
+<link rel="stylesheet" href="players.css?v=9fb78dc7">
 <style>
   :root{--bg:#ffcb2e}
   body{overflow:hidden}
@@ -41,7 +41,11 @@
   #mute{flex:none;width:44px;height:44px;padding:9px;border-radius:10px;background:#b8221c;color:#fff}
   #mute svg{display:block;width:100%}
   iframe{flex:1;width:100%;border:0;display:block}
-  @media(min-width:700px) and (min-aspect-ratio:3/4){#belts{grid-template-columns:repeat(2,minmax(0,1fr))}.belt{padding-inline:12px}.belt:first-child{padding-inline-start:max(16px,calc(50vw - 560px))}.belt:last-child{padding-inline-end:max(16px,calc(50vw - 560px))}}
+  .belt:last-child{grid-template-columns:minmax(0,1fr);padding-block:12px 14px}
+  .belt:last-child .game{display:grid;grid-template-columns:34% minmax(0,1fr);grid-template-rows:1fr auto}
+  .belt:last-child .game svg{grid-row:1/3;height:84px;margin:4px 0}
+  .belt:last-child .game span{border-start-start-radius:10px}
+  @media(min-width:700px) and (min-aspect-ratio:3/4){#belts{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)}.belt,.belt:last-child{padding:16px 9px 18px}.belt:first-child{padding-inline-start:max(16px,calc(50vw - 620px))}.belt:last-child{padding-inline-end:max(16px,calc(50vw - 620px))}.belt:last-child .game{display:flex}.belt:last-child .game svg{height:clamp(76px,12.5vh,132px);margin:10px 0 0}.belt:last-child .game span{border-radius:0}}
 </style>
 </head>
 <body>
@@ -108,10 +112,10 @@
   </section>
 </div>
 
-<script src="shared.js?v=42e16cae"></script>
-<script src="kupait-art.js?v=42e16cae"></script>
-<script src="revenge.js?v=42e16cae"></script>
-<script src="players.js?v=42e16cae"></script>
-<script src="hub.js?v=42e16cae"></script>
+<script src="shared.js?v=9fb78dc7"></script>
+<script src="kupait-art.js?v=9fb78dc7"></script>
+<script src="revenge.js?v=9fb78dc7"></script>
+<script src="players.js?v=9fb78dc7"></script>
+<script src="hub.js?v=9fb78dc7"></script>
 </body>
 </html>
