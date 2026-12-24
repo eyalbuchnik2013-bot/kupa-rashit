@@ -50,7 +50,7 @@
   const NAME = { s: 'צועק!', h: 'דופק את הראש!', t: 'זורק מוצר!' };
   const NOISE = { s: ['אאאאאאא!!!', 'מהההה?!?!', 'לאאאאא!!!', 'די די די די!!!'], h: ['דוק! דוק! דוק!', 'אוי. אוי. אוי.', 'בום! בום! בום!'], t: ['קחי!!!', 'תפסי!!!', 'הופה!!!', 'זה עף!!!'] };
 
-  const { showMap, card, won, mushrooms, endRun, open: begin } = Arcade({
+  const { showMap, card, won, mushrooms, endRun, open: begin, gift, giftText } = Arcade({
     id: 'amnon', title: 'הטרף את האמנון', endless: 'עוד אמנון ועוד אמנון, עד שמפסידים.', unit: 'התעלפו', worlds: WORLDS, per: PER, start: 'יאללה להטריף!',
     ready: k => ready(k), leave: () => { S = null; },
     rivals: [['כוכבה', 100000, 25, 'kochava'], ['סבתא', 78000, 21, 'savta'], ['האוזניות', 61000, 17, 'girl'], ['השף', 47000, 14, 'chef'], ['המנהל', 36000, 11, 'boss'],
@@ -70,13 +70,22 @@
     audioOn(); setup(k); $('map').hidden = true; $('play').hidden = false; paint();
     const news = NEWS[k], world = k && WORLDS[S.L.w];
     card(`${k ? `<small class="zone" style="background:${world.band}">${world.name}</small>` : ''}<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1>${news ? `<div class="art">${news[1]}</div>` : ''}<p>${news ? news[0] : k ? 'להטריף את אמנון עד שהוא מתעלף, לפני שנגמר הזמן.' : 'כל אמנון שמתעלף מוסיף זמן, והבא אחריו קשה יותר.'}</p>`
-      + `<div class="ban">התשובה הנחמדה מרגיעה אותו. לא לבחור בה!</div><p>${k ? Math.ceil(S.time) + ' שניות, ' : ''}פסילה אחת ונגמר.</p>`,
+      + `<div class="ban">התשובה הנחמדה מרגיעה אותו. לא לבחור בה!</div><p>${k ? Math.ceil(S.time) + ' שניות, ' : ''}פסילה אחת ונגמר.</p>${giftText(k, S.extra)}`,
       [['לפתוח קופה', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
+  // אילו בקשות כבר שמעת, מהישנה לחדשה. קודם באות בקשות שלא שמעת הרבה זמן
+  let heard = []; try { heard = (JSON.parse(store.get('amnon_seen')) || []).map(String).slice(-150); } catch {}
+  const tag = T => T.ask.slice(0, 24), age = T => heard.indexOf(tag(T));
+  function hear(T) { heard = [...heard.filter(x => x !== tag(T)), tag(T)]; store.set('amnon_seen', JSON.stringify(heard)); }
+  function deal(k, L) { // בשלב: הבקשה של השלב, ואחריה עוד מהאזור. בקשה ששמורה לשלב הבא באה אחרונה
+    if (!k) { const fresh = T => age(T) >= 0 && age(T) >= heard.length - 30; return shuffle([...TALKS, ...MORE.flat()]).sort((a, b) => fresh(a) - fresh(b)); }
+    const first = TALKS[k - 1], main = TALKS.slice(L.w * PER, L.w * PER + PER), soon = T => main.indexOf(T) > main.indexOf(first);
+    return [first, ...shuffle([...main, ...MORE[L.w]].filter(T => T !== first)).sort((a, b) => soon(a) - soon(b) || age(a) - age(b))];
+  }
   function setup(k) {
-    const L = k ? stageLevel(k) : endlessLevel(0), w = L.w, rest = k ? [k - 1, ...shuffle(Array.from({ length: PER }, (_, i) => w * PER + i).filter(i => i !== k - 1))] : shuffle(TALKS.map((_, i) => i));
-    S = { k, L, talks: rest, at: 0, score: 0, heat: 0, served: 0, look: 0, phase: 'wait', time: 0, dark: false, opts: [] };
-    S.time = S.full = k ? Math.round(budget(L)) : 50;
+    const L = k ? stageLevel(k) : endlessLevel(0);
+    S = { k, L, talks: deal(k, L), at: 0, score: 0, heat: 0, served: 0, look: 0, phase: 'wait', time: 0, dark: false, opts: [] };
+    S.time = S.full = k ? Math.round(budget(L) * gift(k)) : 50; S.extra = k ? S.full - Math.round(budget(L)) : 0;
     $('countName').textContent = k ? 'שלב' : 'התעלפו'; $('lives').className = ''; $('dark').style.opacity = 0; $('event').textContent = ''; $('answers').innerHTML = ''; $('say').textContent = '...';
     document.querySelectorAll('.shot,.throw').forEach(e => e.remove()); $('hit').hidden = $('crack').hidden = true; $('play').className = 'idle'; night(false); act('');
     backdrop(); queue('smug', true); $('am').innerHTML = near('smug'); $('item').innerHTML = ''; $('flag').className = '';
@@ -95,7 +104,7 @@
   function act(c) { const e = $('scene'); e.className = ''; void e.offsetWidth; if (c) e.className = c; }
   function hold(id) { $('item').innerHTML = sprite(GOODS[id][1]); $('item').classList.remove('gone'); S.item = id; }
   function talk(enter = true) { // הבקשה הבאה של אמנון
-    const T = TALKS[S.talks[S.at++ % S.talks.length]];
+    const T = S.talks[S.at++ % S.talks.length]; hear(T);
     $('am').innerHTML = near(S.heat > 0 || S.L.boss ? 'annoyed' : 'smug'); $('flag').className = ''; hold(T.item); act(enter ? 'in' : ''); say(T.ask); snd.scan(); options(T.a);
   }
   function options(list) {

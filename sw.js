@@ -1,6 +1,6 @@
 // שומר את כל המשחקים במכשיר, כדי שהאפליקציה תיפתח גם בלי אינטרנט. את V ואת FILES כותב tools/stamp.cjs
-const V = '4334f855';
-const FILES = ["./","app.js?v=4334f855","arcade.css?v=4334f855","arcade.js?v=4334f855","hatref-talks.js?v=4334f855","hatref.css?v=4334f855","hatref.html?v=4334f855","hatref.js?v=4334f855","hub.js?v=4334f855","jaja-signs.js?v=4334f855","jaja.css?v=4334f855","jaja.html?v=4334f855","jaja.js?v=4334f855","kupait-2000.html?v=4334f855","kupait-art.js?v=4334f855","kupait-stages.js?v=4334f855","kupait.css?v=4334f855","kupait.js?v=4334f855","players.css?v=4334f855","players.js?v=4334f855","revenge.css?v=4334f855","revenge.js?v=4334f855","shared.css?v=4334f855","shared.js?v=4334f855","app.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+const V = '9937cb56';
+const FILES = ["./","app.js?v=9937cb56","arcade.css?v=9937cb56","arcade.js?v=9937cb56","hatref-talks.js?v=9937cb56","hatref.css?v=9937cb56","hatref.html?v=9937cb56","hatref.js?v=9937cb56","hub.js?v=9937cb56","jaja-signs.js?v=9937cb56","jaja.css?v=9937cb56","jaja.html?v=9937cb56","jaja.js?v=9937cb56","kupait-2000.html?v=9937cb56","kupait-art.js?v=9937cb56","kupait-stages.js?v=9937cb56","kupait.css?v=9937cb56","kupait.js?v=9937cb56","players.css?v=9937cb56","players.js?v=9937cb56","revenge.css?v=9937cb56","revenge.js?v=9937cb56","shared.css?v=9937cb56","shared.js?v=9937cb56","app.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 const CACHE = 'kupa-' + V, FONTS = 'kupa-fonts', HOME = new URL('./', location).href;
 
 addEventListener('install', e => e.waitUntil((async () => {

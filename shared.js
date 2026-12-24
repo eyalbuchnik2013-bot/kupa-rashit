@@ -16,7 +16,7 @@ const device = { // מה שמשותף לכל מי שמשחק במכשיר, למ�
 // כל שחקן שומר תחת קידומת משלו (pre). השחקן הראשון שנרשם מקבל קידומת ריקה, ולכן מה ששיחקו לפני ההרשמה נשאר שלו.
 // אורח = מי שמשחק בלי כרטיס. כשאין אף כרטיס במכשיר הוא תחת הקידומת הריקה, ואחרת תחת guest_
 const Players = (() => {
-  const LIST = 'kupa_players', NOW = 'kupa_now', SHARED = /^(kupa_(players|now|later)|\w+_table)$/;
+  const LIST = 'kupa_players', NOW = 'kupa_now', SHARED = /^(kupa_(players|now|later|mute)|\w+_table)$/;
   const read = () => { let l; try { l = JSON.parse(device.get(LIST)); } catch {} return (Array.isArray(l) ? l : []).filter(p => p && /^p\w+$/.test(p.id) && (p.pre === '' || p.pre === p.id + '_')).map(p => ({ id: p.id, pre: p.pre, name: String(p.name || '').slice(0, 12) || 'בלי שם', face: String(p.face) })); };
   const write = l => device.set(LIST, JSON.stringify(l));
   const store = p => ({ get: k => device.get((p?.pre || '') + k), set: (k, v) => device.set((p?.pre || '') + k, v) });
@@ -58,10 +58,12 @@ function saveBest(id, score) {
 }
 
 /* ---------- צלילים ---------- */
-let ac;
-function audioOn() { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch {} }
+let ac, quiet = device.get('kupa_mute') === '1';
+addEventListener('storage', e => { if (e.key === 'kupa_mute') quiet = e.newValue === '1'; }); // הכפתור בקופה הראשית, והמשחק במסגרת משלו
+// באייפון הצליל נעצר גם אחרי שיחת טלפון ('interrupted'), לא רק בהתחלה
+function audioOn() { if (quiet) return; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume()?.catch?.(() => {}); } catch {} }
 function tone(f, d = .1, type = 'square', vol = .1, to = f, delay = 0) {
-  if (!ac) return;
+  if (!ac || quiet) return;
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
   o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
@@ -73,6 +75,11 @@ const snd = {
   level: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .13, 'triangle', .15, f, i * .09)),
   over: () => [400, 300, 200].forEach((f, i) => tone(f, .24, 'sawtooth', .11, f * .9, i * .16)),
 };
+function muteButton(b) { // כפתור שמשתיק את כל המשחקים במכשיר
+  const show = () => { b.setAttribute('aria-label', quiet ? 'להפעיל צלילים' : 'להשתיק צלילים'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/>${quiet ? '<path d="M16 9l6 6m0-6l-6 6"' : '<path d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13"'} fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`; };
+  b.addEventListener('click', () => { quiet = !quiet; device.set('kupa_mute', quiet ? '1' : '0'); show(); if (!quiet) { audioOn(); snd.good(); } });
+  addEventListener('storage', show); show();
+}
 
 /* ---------- ציורים ---------- */
 // אמנון: smug | annoyed | furious | back

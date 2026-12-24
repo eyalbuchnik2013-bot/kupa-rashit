@@ -27,9 +27,9 @@
 #bag{z-index:5;pointer-events:none}
 #bag svg,.hand svg{display:block;width:100%}
 #bag b{position:absolute;left:0;right:0;top:50%;text-align:center;color:#fff;font:400 24px/1.1 "Secular One",Rubik,sans-serif}
-#till{z-index:5;pointer-events:none;border-radius:12px 12px 0 0;background:#303846;border:solid #465063;border-width:6px 6px 0;color:#c9fff7;text-align:center}
-#till div{margin:7px;padding:6px 2px;border-radius:5px;background:#0f2b2e;font-size:13px;line-height:1.2}
-#till b{display:block;direction:ltr;font:400 21px/1.15 "Secular One",Rubik,sans-serif;font-variant-numeric:tabular-nums}
+#till{z-index:5;pointer-events:none;border-radius:12px 12px 0 0;background:#303846;border:solid #465063;border-width:calc(6px*var(--k,1)) calc(6px*var(--k,1)) 0;font-size:calc(13px*var(--k,1));color:#c9fff7;text-align:center}
+#till div{margin:.54em;padding:.46em .15em;border-radius:5px;background:#0f2b2e;line-height:1.2}
+#till b{display:block;direction:ltr;font:400 1.62em/1.15 "Secular One",Rubik,sans-serif;font-variant-numeric:tabular-nums}
 .hand{z-index:7;left:0;top:0;pointer-events:none;will-change:transform}
 #flash{inset:0;z-index:8;background:var(--red);opacity:0;pointer-events:none}
 #stamp{z-index:9;top:34%;left:50%;padding:6px 26px;border-radius:14px;border:5px solid #fff;background:var(--red);color:#fff;font:400 44px/1.1 "Secular One",Rubik,sans-serif;transform:translate(-50%,-50%) rotate(-7deg);white-space:nowrap;pointer-events:none}

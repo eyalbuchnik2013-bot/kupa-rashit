@@ -36,11 +36,17 @@ function Arcade(C) {
   const put = store.set;
   const readStars = () => { try { return (JSON.parse(store.get(C.id + '_stages')) || []).slice(0, STAGES).map(n => Math.min(3, Math.max(0, +n || 0))); } catch { return []; } };
   let stars = readStars();
-  const won = (k, n) => { readStars().forEach((s, i) => { stars[i] = Math.max(s, stars[i] || 0); }); stars[k - 1] = Math.max(n, stars[k - 1] || 0); put(C.id + '_stages', JSON.stringify(stars)); };
+  // מי שמפסיד שוב ושוב באותו שלב מקבל קצת יותר זמן: מההפסד השני, 15% על כל הפסד, ולא יותר מ-75%
+  let falls = {}; try { const f = JSON.parse(store.get(C.id + '_falls')); if (f && f.constructor === Object) falls = f; } catch {}
+  const fell = (k, n) => { if (n) falls[k] = Math.min(9, (+falls[k] || 0) + 1); else delete falls[k]; put(C.id + '_falls', JSON.stringify(falls)); };
+  const gift = k => 1 + (k ? Math.min(5, Math.max(0, (+falls[k] || 0) - 1)) * .15 : 0);
+  const giftText = (k, sec) => gift(k) > 1 && sec >= 1 ? `<p class="gift">מתנה מהקופה: עוד ${sec} שניות</p>` : '';
+  const won = (k, n) => { fell(k, false); readStars().forEach((s, i) => { stars[i] = Math.max(s, stars[i] || 0); }); stars[k - 1] = Math.max(n, stars[k - 1] || 0); put(C.id + '_stages', JSON.stringify(stars)); };
 
   /* ---------- מסלול השלבים ---------- */
   const ROW = 112, GAP = 96, BOTTOM = 150; // GAP = מקום לשלט של כל אזור
   function showMap(news, at = 0) {
+    if (news && at) fell(at, true);
     C.leave(); $('play').hidden = true; $('card').hidden = true; $('map').hidden = false;
     $('news').hidden = !news; if (news) { $('news').innerHTML = `<span><b>${news[0]}</b>${news[1]}</span><button id="again">לנסות שוב</button>`; $('again').addEventListener('click', () => C.ready(at)); }
     $('record').textContent = fmt(best(C.id + '_endless'));
@@ -84,7 +90,7 @@ function Arcade(C) {
     setTimeout(() => { if (alive()) done(); }, 350 + N * 130 + 1500);
   }
   function splat() {
-    if (!ac) return;
+    if (!ac || quiet) return;
     const n = Math.floor(ac.sampleRate * .15), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
     s.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start();
@@ -161,5 +167,5 @@ function Arcade(C) {
     showMap();
     if (!store.get(C.id + '_rules')) rules(); // בפעם הראשונה החוקים נפתחים לבד
   }
-  return { STAGES, showMap, card, won, mushrooms, endRun, open };
+  return { STAGES, showMap, card, won, mushrooms, endRun, open, gift, giftText };
 }

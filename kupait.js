@@ -3,12 +3,13 @@
 {
   const KINDS = ['savta', 'guy', 'lady', 'teen', 'boss', 'girl', 'chef'];
   const SAY = {
-    savta: ['יש לי קופון. איפה הוא...', 'פעם זה עלה לירה.'], guy: ['אני ממש ממהר!', 'יש פה קופה מהירה?'], lady: ['זה במבצע, נכון?', 'רק רגע, שכחתי חלב.'], teen: ['רק מסטיק. וזה. וזה.', 'אמא שלי משלמת.'],
-    boss: ['יש לי ישיבה עוד דקה.', 'צריך חשבונית.'], girl: ['אפשר שקית?', 'מה? לא שמעתי, אוזניות.'], chef: ['זה למתכון סודי.', 'טרי? זה טרי?'], amnon: ['זה מהבית!', 'את החטיף הבאתי מהבית!'],
+    savta: ['יש לי קופון. איפה הוא...', 'פעם זה עלה לירה.', 'הביצים למעלה, בבקשה.', 'איפה שמתי את הארנק?', 'אני לא ממהרת. עד שלוש.'], guy: ['אני ממש ממהר!', 'יש פה קופה מהירה?', 'השארתי את האוטו דולק!', 'אני כבר באיחור מאתמול!', 'הכול בשקית אחת, מהר!'], lady: ['זה במבצע, נכון?', 'רק רגע, שכחתי חלב.', 'הכלב שלי אוהב רק את זה.', 'הקופון בתיק. בתיק השני.', 'באתי רק לקנות לחם.'], teen: ['רק מסטיק. וזה. וזה.', 'אמא שלי משלמת.', 'שכחתי מה אמא ביקשה.', 'אחי, יש פה קליטה?', 'זה לא הכול לי. טוב, כן.'],
+    boss: ['יש לי ישיבה עוד דקה.', 'צריך חשבונית.', 'הכול על חשבון החברה.', 'אני בשיחה. גם עכשיו.', 'נקבע על זה ישיבה.'], girl: ['אפשר שקית?', 'מה? לא שמעתי, אוזניות.', 'רגע, אני בפזמון!', 'דיברת איתי?', 'איזה שיר מושלם!'],
+    chef: ['זה למתכון סודי.', 'טרי? זה טרי?', 'הסיר שלי עוד על האש!', 'בלי מלח אין חיים.', 'מי חתך ככה אבטיח?!'], amnon: ['זה מהבית!', 'את החטיף הבאתי מהבית!', 'את העודף סופרים פעמיים!', 'אני משלם רק חצי!', 'למה אין פה מבצע?!'],
   };
   /* ---------- מסלול, טבלה וחוקים (arcade.js) ---------- */
   const good = id => sprite(GOODS[id][1]), bad = id => sprite(JUNK[id]);
-  const { showMap, card, won, mushrooms, endRun, open: begin } = Arcade({
+  const { showMap, card, won, mushrooms, endRun, open: begin, gift, giftText } = Arcade({
     id: 'kupait', title: 'קופאית 2000', endless: 'עד שמפסידים. מתקשה לאט לאט.', unit: 'לקוחות', worlds: WORLDS, per: PER, start: 'יאללה, לקופה!',
     ready: k => ready(k), leave: () => { S = null; },
     rivals: [['אמנון', 1100000, 58, 'amnon'], ['השף', 850000, 46, 'chef'], ['סבתא', 640000, 37, 'savta'], ['האוזניות', 470000, 28, 'girl'], ['המנהל', 340000, 21, 'boss'],
@@ -26,7 +27,7 @@
     const L = S.L, news = NEWS[k], world = k && WORLDS[L.w], pic = n => n === '>' ? '<b>←</b>' : n === 'amnon' ? amnon('smug') : n === 'bagged' ? sprite(BAGGED) : n[0] === '^' ? `<span class="upside">${sprite(GOODS[n.slice(1)][1])}</span>` : n[0] === '*' ? `<span class="gold">${sprite(GOODS[n.slice(1)][1])}</span>` : sprite(JUNK[n] || GOODS[n][1]);
     const ban = ['skull', ...L.bad, ...(!k || L.amnon ? ['snack'] : [])], things = k && L.boss ? S.left() : S.total;
     card(`${k ? `<small class="zone" style="background:${world.band}">${world.name}</small>` : ''}<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1>${news ? `<div class="art">${news[1].map(pic).join('')}</div>` : ''}<p>${k ? news ? news[0] : 'לסיים את כל התור לפני שנגמר הזמן.' : 'כל לקוח שמסיימים מוסיף זמן, והקצב עולה לאט לאט.'}</p>`
-      + `<div class="ban"><span>לא סורקים:</span>${ban.map(p => sprite(JUNK[p])).join('')}</div><p>${k ? `${things} ${L.boss ? 'מוצרים' : 'לקוחות'}, ${Math.ceil(S.time)} שניות, ` : ''}פסילה אחת ונגמר.</p>`,
+      + `<div class="ban"><span>לא סורקים:</span>${ban.map(p => sprite(JUNK[p])).join('')}</div><p>${k ? `${things} ${L.boss ? 'מוצרים' : 'לקוחות'}, ${Math.ceil(S.time)} שניות, ` : ''}פסילה אחת ונגמר.</p>${giftText(k, S.extra)}`,
       [['לפתוח קופה', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
 
@@ -55,7 +56,8 @@
     $('play').style.setProperty('--wall', L.wall); $('night').className = ''; $('event').textContent = ''; $('countName').textContent = L.boss ? 'מוצרים' : 'לקוחות';
     for (let i = 0; i < (k ? L.customers : 3); i++) queue.push(customer(L, L.boss || k === 5 && i % 2 || k > 5 && i === 1 && queue[0].kind !== 'amnon' ? 'amnon' : nextKind(L, queue.at(-1)?.kind)));
     if (k && !queue.some(c => c.list.some(x => x.junk))) queue.at(-1).list.push({ id: 'skull', junk: true });
-    S.time = S.full = k ? queue.reduce((s, c) => s + c.cost, 0) * L.slack : 30;
+    const time = queue.reduce((s, c) => s + c.cost, 0) * L.slack;
+    S.time = S.full = k ? time * gift(k) : 30; S.extra = Math.round(S.full - time);
     $('items').innerHTML = ''; $('say').textContent = ''; $('combo').textContent = ''; $('stamp').hidden = true; $('dark').style.opacity = 0;
     document.querySelectorAll('.shot').forEach(e => e.remove());
     ['cust', 'palm1', 'palm2'].forEach(id => $(id).getAnimations().forEach(a => a.cancel()));
@@ -191,7 +193,7 @@
     put('cust', cw, cx - cw / 2, V.farY + 8 - ch, ch); put('wait1', cw * .68, cx - u * .5 - cw * .3, V.farY + 6 - ch * .68, ch * .68); put('wait2', cw * .54, cx + u * .52 - cw * .2, V.farY + 6 - ch * .54, ch * .54);
     put('palm1', u * .12, cx - cw * .42, V.farY - u * .05); put('palm2', u * .12, cx + cw * .42 - u * .12, V.farY - u * .05);
     put('bag', u * .23, V.bagX - u * .115, H - u * .2); put('till', u * .27, cx + u * .23, H - u * .165, u * .17);
-    $('items').style.setProperty('--s', V.s + 'px');
+    $('items').style.setProperty('--s', V.s + 'px'); $('till').style.setProperty('--k', Math.min(1, u * .17 / 68));
     for (const [id, side] of [['hand1', -1], ['hand2', 1]]) { const h = $(id); h.style.width = u * .25 + 'px'; h.rest = `translate(${cx + side * u * .17}px,${H - u * .17}px) translate(-50%,-4%) rotate(${side * -8}deg)`; h.style.transform = h.rest; h.firstChild.style.transform = side < 0 ? 'scaleX(-1)' : ''; }
   }
   function draw() {

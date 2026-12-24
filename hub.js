@@ -8,9 +8,9 @@
   };
   const GAMES = [
     { id: 'revenge', name: "ריבנג' פור יו", c: '#b3164b' },
-    { id: 'kupait', name: 'קופאית 2000', file: 'kupait-2000.html?v=4334f855', c: '#d9600f' },
-    { id: 'jaja', name: "ג'עג'ע את האמנון", file: 'jaja.html?v=4334f855', rec: 'jaja2', c: '#14719e' },
-    { id: 'hatref', name: 'הטרף את האמנון', file: 'hatref.html?v=4334f855', rec: 'hatref2', c: '#7a3f8f' },
+    { id: 'kupait', name: 'קופאית 2000', file: 'kupait-2000.html?v=9937cb56', c: '#d9600f' },
+    { id: 'jaja', name: "ג'עג'ע את האמנון", file: 'jaja.html?v=9937cb56', rec: 'jaja2', c: '#14719e' },
+    { id: 'hatref', name: 'הטרף את האמנון', file: 'hatref.html?v=9937cb56', rec: 'hatref2', c: '#7a3f8f' },
   ];
   // השיא של קופאית 2000 נשמר במשחק עצמו תחת שם אחר. ל"הטרף" ולג'עג'ע יש שם שיא חדש (rec), כי הניקוד במשחקים הישנים היה אחר
   const record = {};
@@ -53,6 +53,7 @@
     if (v > best(id)) store.set('kupa_' + id, v);
     refresh();
   });
+  muteButton($('mute'));
   Revenge.start(txt => { $('tag-revenge').textContent = txt; });
   refresh(); route(); Club.start();
 }

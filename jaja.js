@@ -55,7 +55,7 @@
   const laughing = person('kochava', 'happy').replace(/<path d="M84 150q8-6[^>]*>/, '<path d="M76 142q24-8 48 0 0 30-24 30t-24-30z" fill="#b3224e"/><path d="M82 146q18-5 36 0l-2 8H84z" fill="#fff"/><path d="M88 163q12-8 24 0-4 6-12 6t-12-6z" fill="#e0607f"/>');
   const STICKERS = ['רק היום!', 'וואו!', 'שווה!', 'כדאי!', 'חדש!', 'איזה כיף!'];
 
-  const { showMap, card, won, mushrooms, endRun, open: begin } = Arcade({
+  const { showMap, card, won, mushrooms, endRun, open: begin, gift, giftText } = Arcade({
     id: 'sign', title: 'ג\'עג\'ע את האמנון', endless: 'עוד שלט ועוד שלט, עד שמפסידים.', unit: 'שלטים', worlds: WORLDS, per: PER, start: 'יאללה לג\'עג\'ע!',
     ready: k => ready(k), leave: () => { S = null; },
     rivals: [['כוכבה', 92000, 62, 'kochava'], ['השף', 75000, 49, 'chef'], ['סבתא', 60000, 38, 'savta'], ['האוזניות', 48000, 29, 'girl'], ["הקפוצ'ון", 37000, 22, 'teen'], ['המנהל', 28000, 16, 'boss'],
@@ -74,7 +74,7 @@
     audioOn(); setup(k); $('map').hidden = true; $('play').hidden = false; paint();
     const news = NEWS[k], L = S.L, world = k && WORLDS[L.w];
     card(`${k ? `<small class="zone" style="background:${world.band}">${world.name}</small>` : ''}<h1>${k ? 'שלב ' + k : 'בלי סוף'}</h1>${news ? `<div class="art">${news[1]}</div>` : ''}<p>${news ? news[0] : k ? 'לעבוד על אמנון עם כל השלטים, לפני שנגמר הזמן.' : 'כל שלט מהיר יותר מהקודם. כמה פעמים אמנון ייפול בפח?'}</p>`
-      + `<div class="ban">${k ? `${L.n} שלטים, ${L.sec} שניות לכל שלט` : 'טעות אחת ונגמר'}</div>${k ? '<p>טעות אחת ונגמר.</p>' : ''}`,
+      + `<div class="ban">${k ? `${L.n} שלטים, ${L.sec} שניות לכל שלט` : 'טעות אחת ונגמר'}</div>${k ? '<p>טעות אחת ונגמר.</p>' : ''}${giftText(k, L.extra).replace('שניות', 'שניות לשלט')}`,
       [['להוציא את הטוש', () => { audioOn(); $('card').hidden = true; run(); }], ['חזרה למסלול', () => showMap()]]);
   }
   // איזה שלטים כבר ראית, מהישן לחדש. קודם באים שלטים שלא ראית הרבה זמן
@@ -95,7 +95,8 @@
     return list;
   }
   function setup(k) {
-    const L = k ? stageLevel(k) : endlessLevel(0), list = k ? dealStage(k, L) : dealEndless();
+    const L = k ? stageLevel(k) : endlessLevel(0), list = k ? dealStage(k, L) : dealEndless(), sec = L.sec;
+    if (k) L.sec = Math.round(sec * gift(k)); L.extra = L.sec - sec;
     S = { k, L, list, shown: k ? list.map(real) : [], n: 0, score: 0, parts: 0, time: L.sec, who: 'amnon', sign: list[0], phase: 'wait', t: 0 };
     $('countName').textContent = k ? 'שלט' : 'שלטים'; $('lives').className = ''; $('dark').style.opacity = 0; $('reply').className = '';
     document.querySelectorAll('.shot').forEach(e => e.remove()); $('play').className = 'idle'; night(false); scene('');

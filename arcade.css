@@ -141,3 +141,24 @@
 .mine td{background:#ffedb0}
 #myName{width:100%;min-width:0;height:38px;padding:4px 10px;border:2px solid var(--red);border-radius:9px;background:#fff;color:var(--ink);font:700 16px/1.2 Rubik,sans-serif;user-select:text;-webkit-user-select:text}
 #boardGo{flex:none;align-self:center;margin:12px 18px 22px}
+@media(max-width:374px){
+#boardBody{padding:12px 10px 4px}
+#boardTable{font-size:15px}
+#boardTable :is(th,td){padding-inline:3px}
+#boardTable :is(th,td):first-child{width:38px}
+#boardTable :is(th,td):nth-child(3){width:54px}
+#boardTable :is(th,td):last-child{width:74px}
+#boardTable td:last-child{font-size:16px}
+#boardTable td i{width:24px;height:24px;margin-inline-end:4px}
+#boardTable td span{max-width:calc(100% - 29px);font-size:15px}
+#boardTable td .rank{max-width:none}
+}
+.gift{padding:7px 18px;border-radius:14px;background:var(--yellow);color:var(--ink);font-weight:700}
+@media(max-height:430px){
+#play .over,.over{gap:7px;padding:10px 22px}
+#card h1{font-size:32px}
+#card .big{font-size:38px}
+#card .num{font-size:34px;line-height:1}
+#card .art svg{width:58px}
+#card .go{min-height:46px;padding:7px 26px;font-size:21px}
+}
