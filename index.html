@@ -5,19 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>קופה ראשית</title>
-<link rel="manifest" href="app.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-title" content="קופה ראשית">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#e2342d">
 <meta name="claude:search" content="קופה ראשית היא אפליקציה בעברית בהשראת הסדרה, עם ארבע אפליקציות על מסוע של סופר. ריבנג' פור יו היא רשימה פרטית לניהול נקמות: עם מי, מתי, על מה, ורעיונות מה לעשות. קופאית 2000, ג'עג'ע את האמנון והטרף את האמנון הם משחקים, והקופה סופרת את השיאים. מסך צהוב ואדום עם קופה רושמת מצוירת. A Hebrew supermarket hub: a funny revenge to-do list and three arcade games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Secular+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared.css?v=9937cb56">
-<link rel="stylesheet" href="revenge.css?v=9937cb56">
-<link rel="stylesheet" href="players.css?v=9937cb56">
+<link rel="stylesheet" href="shared.css?v=42e16cae">
+<link rel="stylesheet" href="revenge.css?v=42e16cae">
+<link rel="stylesheet" href="players.css?v=42e16cae">
 <style>
   :root{--bg:#ffcb2e}
   body{overflow:hidden}
@@ -36,12 +33,6 @@
   .game span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:5px 10px;background:#fff;color:var(--ink);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
   .game span::after{content:"";flex:none;width:34px;height:20px;background:repeating-linear-gradient(90deg,#1d2430 0 2px,transparent 2px 4px,#1d2430 4px 5px,transparent 5px 8px)}
   footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--red);color:#fff;text-align:center;font-size:14px}
-  #getApp{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(16px,calc(50vw - 560px));background:var(--ink);color:#fff}
-  #getApp[hidden],#getApp2[hidden]{display:none}
-  #getApp b{flex:1;font:400 18px/1.2 "Secular One",Rubik,sans-serif}
-  .yes{min-height:44px;padding:0 18px;border-radius:10px;background:var(--yellow);color:var(--ink);font-weight:700}
-  #notNow{min-height:44px;padding:0 10px;background:none;color:#fff;font-size:15px;text-decoration:underline}
-  #getApp2{display:block;margin:10px auto 0}
   #player{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink)}
   #player[hidden]{display:none}
   nav{display:flex;align-items:center;gap:12px;padding:6px 12px;background:var(--red);color:#fff}
@@ -81,9 +72,8 @@
     <h1>קופה ראשית</h1>
   </header>
   <button type="button" id="club"></button>
-  <div id="getApp" hidden><b>יש גם אפליקציה!</b><button type="button" class="yes">להתקין</button><button type="button" id="notNow">לא עכשיו</button></div>
   <main id="belts"></main>
-  <footer>אפליקציית מעריצים לא רשמית, בהשראת הסדרה "קופה ראשית"<button type="button" class="yes" id="getApp2" hidden>להתקין כאפליקציה</button></footer>
+  <footer>אפליקציית מעריצים לא רשמית, בהשראת הסדרה "קופה ראשית"</footer>
 </div>
 <div id="player" hidden>
   <nav><a href="#" id="back">חזרה לקופה</a><b id="name"></b><button type="button" id="mute"></button></nav>
@@ -118,11 +108,10 @@
   </section>
 </div>
 
-<script src="shared.js?v=9937cb56"></script>
-<script src="kupait-art.js?v=9937cb56"></script>
-<script src="revenge.js?v=9937cb56"></script>
-<script src="players.js?v=9937cb56"></script>
-<script src="app.js?v=9937cb56"></script>
-<script src="hub.js?v=9937cb56"></script>
+<script src="shared.js?v=42e16cae"></script>
+<script src="kupait-art.js?v=42e16cae"></script>
+<script src="revenge.js?v=42e16cae"></script>
+<script src="players.js?v=42e16cae"></script>
+<script src="hub.js?v=42e16cae"></script>
 </body>
 </html>
